@@ -1,0 +1,91 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 34: Assertions
+# Resource: verify.yml
+# Purpose: Read-only example using documented package facts, service facts, assertions, file inspection, and a local web request. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/package_facts_module.html?utm_source=openai))
+
+---
+- name: Verify web outcomes
+  hosts: web
+  gather_facts: false
+  vars:
+    expected_root: /var/www/html
+    site_config: /etc/nginx/sites-enabled/default
+  tasks:
+    - name: Read installed packages
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Require nginx package
+      ansible.builtin.assert:
+        that:
+          - "'nginx' in ansible_facts.packages"
+        fail_msg: "nginx package is missing"
+
+    - name: Read service state
+      ansible.builtin.service_facts:
+
+    - name: Require running nginx service
+      ansible.builtin.assert:
+        that:
+          - "ansible_facts.services.get('nginx.service', {}).get('state') == 'running'"
+        fail_msg: "nginx.service is not running"
+
+    - name: Check enabled site configuration file
+      ansible.builtin.stat:
+        path: "{{ site_config }}"
+        follow: true
+      register: site_file
+
+    - name: Require a regular site configuration file
+      ansible.builtin.assert:
+        that:
+          - site_file.stat.isreg | default(false)
+        fail_msg: "{{ site_config }} is missing or is not a regular file"
+
+    - name: Read site configuration
+      ansible.builtin.slurp:
+        src: "{{ site_config }}"
+      become: true
+      register: site_data
+      no_log: true
+
+    - name: Require configured web root
+      ansible.builtin.assert:
+        that:
+          - >-
+            (site_data.content | b64decode |
+            regex_search('(?m)^\s*root\s+' ~ (expected_root | regex_escape) ~ '\s*;'))
+            is not none
+        fail_msg: "Expected root {{ expected_root }} in {{ site_config }}"
+
+    - name: Test Nginx configuration
+      ansible.builtin.command:
+        argv:
+          - nginx
+          - -t
+      become: true
+      register: nginx_test
+      changed_when: false
+      failed_when: false
+
+    - name: Require valid Nginx configuration
+      ansible.builtin.assert:
+        that:
+          - nginx_test.rc == 0
+        fail_msg: "nginx -t failed: {{ nginx_test.stderr }}"
+
+    - name: Probe local web service
+      ansible.builtin.uri:
+        url: http://127.0.0.1/
+        status_code: 200
+        return_content: false
+      register: web_probe
+      failed_when: false
+
+    - name: Require successful web response
+      ansible.builtin.assert:
+        that:
+          - web_probe.status | default(-1) == 200
+        fail_msg: "Local web probe did not return 200: {{ web_probe.msg | default('request failed') }}"
+
+
+# Verified course plan date: 2026-11-04

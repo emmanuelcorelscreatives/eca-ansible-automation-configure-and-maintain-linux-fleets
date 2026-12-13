@@ -1,0 +1,16 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 12: Guided build: Playbooks and idempotency
+Resource: files/lab.conf
+Purpose: Plain Nginx configuration copied to both managed hosts.
+
+server {
+    listen 8080;
+    server_name _;
+
+    location / {
+        default_type text/plain;
+        return 200 "Managed by Ansible\n";
+    }
+}
+
+
+Verified course plan date: 2026-11-04

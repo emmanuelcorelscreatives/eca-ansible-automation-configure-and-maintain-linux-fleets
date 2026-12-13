@@ -1,0 +1,58 @@
+---
+- name: Validate the existing baseline before risking any change
+  ansible.builtin.import_tasks: verify.yml
+
+- name: Capture the exact verified known-good bytes from this host
+  ansible.builtin.slurp:
+    src: /etc/nginx/nginx.conf
+  register: known_good
+
+- name: Check the captured bytes still match the baseline
+  ansible.builtin.assert:
+    that:
+      - (known_good.content | b64decode | hash('sha256')) == fleet_config.stat.checksum
+
+- name: Deploy and gate one host before allowing another
+  block:
+    - name: Deploy candidate with an intentionally unready canary when requested
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        owner: root
+        group: root
+        mode: '0644'
+        validate: /usr/sbin/nginx -t -c %s
+      vars:
+        web_health_status: "{{ 503 if (inject_unready_canary | default(false) | bool and inventory_hostname == 'stage-web-01') else 200 }}"
+      register: candidate
+
+    - name: Reload changed candidate configuration
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      when: candidate.changed
+
+    - name: Require HTTP readiness before next batch
+      ansible.builtin.import_tasks: health.yml
+
+  rescue:
+    - name: Restore and validate the exact captured known-good bytes
+      ansible.builtin.copy:
+        content: "{{ known_good.content | b64decode }}"
+        dest: /etc/nginx/nginx.conf
+        owner: root
+        group: root
+        mode: '0644'
+        validate: /usr/sbin/nginx -t -c %s
+
+    - name: Reload restored configuration even after a failed candidate reload
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+    - name: Check recovery with the same gate plus exact-byte comparison
+      ansible.builtin.import_tasks: verify.yml
+
+    - name: Stop even after successful rescue
+      ansible.builtin.fail:
+        msg: Candidate failed; known-good state verified on this host. Do not advance later batches.

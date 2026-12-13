@@ -1,0 +1,11 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 10: Conditionals and loops
+Resource: Selection and execution commands
+Purpose: Commands to inspect group membership, selected hosts, and tasks before executing the playbook.
+
+ansible-inventory -i inventory.ini --graph
+ansible-playbook -i inventory.ini conditional-tools.yml --list-hosts
+ansible-playbook -i inventory.ini conditional-tools.yml --list-tasks
+ansible-playbook -i inventory.ini conditional-tools.yml
+
+
+Verified course plan date: 2026-11-04

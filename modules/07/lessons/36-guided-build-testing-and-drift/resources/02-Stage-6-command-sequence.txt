@@ -1,0 +1,23 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 36: Guided build: Testing and drift
+Resource: Stage 6 command sequence
+Purpose: Run from the repository root in Bash, stopping to inspect each result before the next step.
+
+mkdir -p evidence/stage6
+set -o pipefail
+ansible-playbook -i inventories/staging/hosts.yml drift-lab.yml --syntax-check 2>&1 | tee evidence/stage6/01-syntax.txt
+ansible-lint drift-lab.yml 2>&1 | tee evidence/stage6/02-lint.txt
+ansible-playbook -i inventories/staging/hosts.yml drift-lab.yml --list-hosts --limit web1 2>&1 | tee evidence/stage6/03-targets.txt
+ansible-playbook -i inventories/staging/hosts.yml drift-lab.yml --limit web1 --check --diff 2>&1 | tee evidence/stage6/04-initial-preview.txt
+ansible-playbook -i inventories/staging/hosts.yml drift-lab.yml --limit web1 2>&1 | tee evidence/stage6/05-baseline-apply.txt
+ansible-playbook -i inventories/staging/hosts.yml drift-lab.yml --limit web1 --check --diff 2>&1 | tee evidence/stage6/06-clean-baseline.txt
+ansible web1 -i inventories/staging/hosts.yml -b -m ansible.builtin.lineinfile -a 'path=/etc/nginx/conf.d/zz-drift-observation.conf line="# temporary drift test" insertafter=EOF' 2>&1 | tee evidence/stage6/07-injected-drift.txt
+ansible-playbook -i inventories/staging/hosts.yml drift-lab.yml --limit web1 --check --diff 2>&1 | tee evidence/stage6/08-plan.txt
+# Read and record the plan before running the next command.
+ansible-playbook -i inventories/staging/hosts.yml drift-lab.yml --limit web1 2>&1 | tee evidence/stage6/09-reconcile.txt
+ansible-playbook -i inventories/staging/hosts.yml drift-lab.yml --limit web1 --check --diff 2>&1 | tee evidence/stage6/10-final-preview.txt
+ansible web1 -i inventories/staging/hosts.yml -b -m ansible.builtin.command -a 'nginx -t' 2>&1 | tee evidence/stage6/11-nginx-test.txt
+ansible web1 -i inventories/staging/hosts.yml -b -m ansible.builtin.command -a 'systemctl is-active nginx' 2>&1 | tee evidence/stage6/12-service-state.txt
+
+The copy module supports check and diff modes, while a check-mode result remains a prediction rather than proof of the subsequent run. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/copy_module.html?utm_source=openai)) Ansible Lint is run from the project root. ([docs.ansible.com](https://docs.ansible.com/projects/lint/usage/?utm_source=openai)) The lineinfile module accepts insertafter=EOF, and Nginx treats text following # as a comment. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/lineinfile_module.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

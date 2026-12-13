@@ -1,0 +1,42 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 39: Health gates
+Resource: Between-batches web health gate
+Purpose: Copyable addition to an existing two-host web rollout, with commands for a normal run and a non-changing negative test.
+
+In the EXISTING play in rollout.yml, retain your working hosts, configuration tasks or roles, and handlers. Set these play-level values alongside that existing work:
+
+  hosts: web
+  serial: 1
+  any_errors_fatal: true
+  vars:
+    health_marker: "fleet-ready"
+
+Add this section AFTER the play's existing tasks or roles, at the same indentation level as tasks, roles, and serial:
+
+  post_tasks:
+    - name: Require expected web response
+      ansible.builtin.uri:
+        url: "http://127.0.0.1/"
+        status_code: 200
+        follow_redirects: none
+        return_content: true
+        timeout: 3
+      register: web_health
+      until: >-
+        (web_health.status | default(0)) == 200 and
+        health_marker in (web_health.content | default(''))
+      retries: 5
+      delay: 2
+      become: false
+
+Replace fleet-ready with text actually served by your selected healthy page. The request runs on each managed host, so 127.0.0.1 checks that host's local service, not an external customer route. Use the working staging inventory and playbook names from your repository if they differ.
+
+Commands:
+curl -i http://127.0.0.1/
+ansible-playbook --syntax-check -i inventory/staging.ini rollout.yml
+ansible-playbook -i inventory/staging.ini rollout.yml
+ansible-playbook -i inventory/staging.ini rollout.yml -e health_marker=__deliberately_absent_gate_test__
+ansible-playbook -i inventory/staging.ini rollout.yml
+
+In the negative test, inspect the actual output: the canary probe must fail and the next host's configuration work must not begin. The extra variable changes only the expected text for that run. Technical basis: serial processes host batches; handlers notified by ordinary tasks run before post_tasks; uri can require a status and return response content; an until task retries before failing; any_errors_fatal stops later batches after a task error. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/playbook_guide/guide_rolling_upgrade.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

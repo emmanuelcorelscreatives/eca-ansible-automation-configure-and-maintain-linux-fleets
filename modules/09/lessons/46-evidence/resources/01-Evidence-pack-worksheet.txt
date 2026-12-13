@@ -1,0 +1,41 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 46: Evidence
+Resource: Evidence pack worksheet
+Purpose: Provide a fill-in structure that links each claim to its inputs and actual recorded results.
+
+Suggested directory: evidence/46/
+
+00-index.md — reading order and links
+01-input.txt — capture time, inventory, playbook, target, revision, working-tree status, Ansible version
+02-first-run.log — complete first playbook output and Ansible exit status
+03-second-run.log — complete unchanged-repeat output and Ansible exit status
+04-health.log — per-host service-health output and Ansible exit status
+05-drift.txt — references to retained detection, correction, and follow-up comparison records
+06-review.txt — supported conclusions and exceptions
+
+For 00-index.md, fill in this table using actual results:
+| Claim | Input or revision | Observed check | Time | Outcome |
+| --- | --- | --- | --- | --- |
+| First run | 01-input.txt | 02-first-run.log | [actual time] | [actual result] |
+| Unchanged repeat | 01-input.txt; no intervening change | 03-second-run.log | [actual time] | [per-host counts and exit status] |
+| Current service health | 01-input.txt; actual targets | 04-health.log | [actual time] | [per-host result and exit status] |
+| Drift detected and reconciled | revision and host noted in 05-drift.txt | original records identified in 05-drift.txt | [actual times] | [detected result; follow-up result] |
+
+For 05-drift.txt:
+Host: [actual host]
+Detected check and time: [actual check and time]
+Detected difference: [safe description]
+Original detected result: [existing record path]
+Corrective run: [existing record path]
+Follow-up comparison and time: [existing record path and time]
+Health after correction: [existing record path, if retained]
+
+For 06-review.txt:
+Hosts observed: [names appearing in saved results]
+Unchanged second run: [per-host result; cite 03-second-run.log]
+Current health: [per-host result; cite 04-health.log]
+Drift comparison: [detected and follow-up outcomes; cite 05-drift.txt and its original records]
+Exceptions or missing records: [state explicitly]
+
+Before sharing, inspect every saved log and repository change for sensitive values. Record redactions clearly. Do not replace an observed failure with an invented success.
+
+Verified course plan date: 2026-11-04

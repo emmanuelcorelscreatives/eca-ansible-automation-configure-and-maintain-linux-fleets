@@ -1,0 +1,41 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 7: Challenge and review: Inventory and execution model
+Resource: stage1-diagnosis-commands.txt
+Purpose: Provides the exact non-changing commands used to diagnose target selection, ordinary access, and the privilege boundary while retaining evidence.
+
+# Run from the repository root.
+
+# Preview the requested target pattern without contacting managed nodes.
+ansible web -i inventories/staging/hosts.yml --list-hosts
+
+# Inspect compiled inventory membership.
+ansible-inventory -i inventories/staging/hosts.yml --graph
+
+# Inspect the effective connection and become information for one alias.
+ansible-inventory -i inventories/staging/hosts.yml --host web02 --yaml
+
+# Create the evidence directory.
+mkdir -p artifacts/stage1
+
+# Retain corrected inventory and target evidence.
+ansible-inventory -i inventories/staging/hosts.yml --graph | tee artifacts/stage1/inventory-graph.txt
+ansible web -i inventories/staging/hosts.yml --list-hosts | tee artifacts/stage1/web-targets.txt
+
+# Verify ordinary access for the complete target group.
+ansible web -i inventories/staging/hosts.yml -m ansible.builtin.ping -o | tee artifacts/stage1/ping.txt
+
+# Isolate one unreachable alias and request additional connection detail when needed.
+ansible web02 -i inventories/staging/hosts.yml -m ansible.builtin.ping -vvv
+
+# Verify the ordinary remote execution identity.
+ansible web -i inventories/staging/hosts.yml -m ansible.builtin.setup -a "filter=ansible_user_id" -o | tee artifacts/stage1/login-identity.txt
+
+# Verify the explicit privilege transition.
+ansible web -i inventories/staging/hosts.yml -b -m ansible.builtin.setup -a "filter=ansible_user_id" -o | tee artifacts/stage1/become-identity.txt
+
+# If the documented environment requires a become-password prompt, use this form instead of embedding the password.
+ansible web -i inventories/staging/hosts.yml -b --ask-become-pass -m ansible.builtin.setup -a "filter=ansible_user_id" -o
+
+# List the retained evidence files.
+find artifacts/stage1 -maxdepth 1 -type f -print | sort
+
+Verified course plan date: 2026-11-04

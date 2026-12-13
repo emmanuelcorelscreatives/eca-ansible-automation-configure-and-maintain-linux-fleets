@@ -1,0 +1,23 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 4: Connection variables
+# Resource: inventory/staging.yml
+# Purpose: Example two-host inventory with per-host connection identities and shared escalation settings. Replace the documentation addresses and example account names with your lab values. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/inventory_guide/intro_inventory.html?utm_source=openai))
+
+all:
+  children:
+    staging:
+      children:
+        web:
+          hosts:
+            web01:
+              ansible_host: 192.0.2.11
+              ansible_user: deploy
+            web02:
+              ansible_host: 192.0.2.12
+              ansible_user: maint
+          vars:
+            ansible_connection: ssh
+            ansible_become_method: sudo
+            ansible_become_user: root
+
+
+# Verified course plan date: 2026-11-04

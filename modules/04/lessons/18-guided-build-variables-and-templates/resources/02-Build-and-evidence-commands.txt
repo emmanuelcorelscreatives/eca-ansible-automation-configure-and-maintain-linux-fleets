@@ -1,0 +1,22 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 18: Guided build: Variables and templates
+Resource: Build and evidence commands
+Purpose: Save resolved per-host inputs, execute the build, and retain actual verification output.
+
+Run from the repository root in Bash after confirming that inventories/staging/hosts.ini points to the two reachable lab hosts:
+
+mkdir -p evidence/inputs evidence/verification evidence/rendered
+ansible-inventory -i inventories/staging/hosts.ini --host web1 > evidence/inputs/web1.json
+ansible-inventory -i inventories/staging/hosts.ini --host web2 > evidence/inputs/web2.json
+set -o pipefail
+ansible-playbook -i inventories/staging/hosts.ini web.yml 2>&1 | tee evidence/verification/playbook-run.txt
+
+Inspect the actual files produced by that run:
+
+cat evidence/inputs/web1.json
+cat evidence/inputs/web2.json
+grep -E '^[[:space:]]*(listen|server_name|root)[[:space:]]' evidence/rendered/web1/etc/nginx/nginx.conf
+grep -E '^[[:space:]]*(listen|server_name|root)[[:space:]]' evidence/rendered/web2/etc/nginx/nginx.conf
+
+Expected configuration values, to compare against actual results: web1 uses port 8080 and web1.example.test; web2 uses port 8081 and web2.example.test; both use /var/www/html. The inventory-output files and fetched configurations are evidence only after the commands complete successfully.
+
+Verified course plan date: 2026-11-04

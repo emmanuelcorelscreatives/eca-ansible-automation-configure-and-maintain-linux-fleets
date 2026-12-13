@@ -1,0 +1,24 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 44: Clean run
+Resource: Clean-run command sheet
+Purpose: A command sequence to use with the documented repository paths and approved access.
+
+Run from the repository root in its documented control environment. The paths and staging group below belong to the lesson example; replace them with the entries in your README when different.
+
+pwd
+git status --short
+git rev-parse --short HEAD
+ansible --version
+ansible-galaxy install -r requirements.yml
+INVENTORY=inventories/staging/hosts.yml
+PLAYBOOK=site.yml
+ansible-inventory -i "$INVENTORY" --graph
+ansible-playbook -i "$INVENTORY" "$PLAYBOOK" --limit staging --list-hosts
+
+After verifying each new host's SSH identity through the approved channel:
+
+ansible -i "$INVENTORY" staging -m ansible.builtin.ping
+ansible-playbook -i "$INVENTORY" "$PLAYBOOK" --limit staging --ask-vault-pass
+
+Use --ask-vault-pass when the documented run needs an interactive vault password. Add --ask-become-pass only when the documented privilege setup requires a password. Do not put passwords in command arguments or copied terminal logs. The combined ansible-galaxy install command processes roles and collections from a requirements file; --list-hosts shows the targets selected by playbook plays; ansible.builtin.ping tests Ansible connectivity and usable Python. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/collections_guide/collections_installing.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

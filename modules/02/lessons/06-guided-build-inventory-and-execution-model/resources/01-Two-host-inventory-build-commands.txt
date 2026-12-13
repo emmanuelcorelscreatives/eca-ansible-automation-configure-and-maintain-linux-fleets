@@ -1,0 +1,50 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 6: Guided build: Inventory and execution model
+Resource: Two-host inventory build commands
+Purpose: Repeat the demonstrated build with two reachable lab hosts.
+
+Run in Bash from the repository root. Enter real host addresses or DNS names and a shared SSH login name when prompted.
+
+mkdir -p inventory evidence
+read -r -p 'First host address or DNS name: ' HOST_1
+read -r -p 'Second host address or DNS name: ' HOST_2
+read -r -p 'SSH login name on both hosts: ' SSH_USER
+test -n "$HOST_1" && test -n "$HOST_2" && test -n "$SSH_USER" && test "$HOST_1" != "$HOST_2"
+echo $?
+
+Proceed only when the check returns 0.
+
+cat > inventory/staging.ini <<EOF
+[web]
+web-staging-01 ansible_host=$HOST_1
+web-staging-02 ansible_host=$HOST_2
+
+[staging:children]
+web
+
+[staging:vars]
+ansible_user=$SSH_USER
+EOF
+
+ansible-inventory -i inventory/staging.ini --graph | tee evidence/inventory-graph.txt
+ansible-inventory -i inventory/staging.ini --host web-staging-01
+ansible-inventory -i inventory/staging.ini --host web-staging-02
+ansible -i inventory/staging.ini 'web:&staging' --list-hosts | tee evidence/targets.txt
+
+Confirm both intended hosts are listed before running remote commands.
+
+set -o pipefail
+ansible -i inventory/staging.ini 'web:&staging' -m ansible.builtin.ping | tee evidence/ping.txt
+ping_status=$?
+printf 'ping exit status: %s\n' "$ping_status"
+
+Proceed only after exit status 0 and a successful response from each intended host.
+
+ansible -i inventory/staging.ini 'web:&staging' -m ansible.builtin.setup -a 'filter=ansible_distribution*' | tee evidence/distribution.txt
+facts_status=$?
+printf 'facts exit status: %s\n' "$facts_status"
+
+date -u +%Y-%m-%d
+ansible --version
+nano evidence/discovery-notes.txt
+
+Verified course plan date: 2026-11-04

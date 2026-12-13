@@ -1,0 +1,45 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 16: Templates
+Resource: Two-host NGINX template preview
+Purpose: Provide the complete example files and command for rendering and inspecting one site template for two inventory hosts.
+
+inventory.ini
+[web]
+web-a
+web-b
+
+group_vars/web.yml
+---
+web_server_name: www.example.test
+
+host_vars/web-b.yml
+---
+web_server_name: preview.example.test
+web_root: /srv/preview
+
+templates/site.conf.j2
+server {
+    listen {{ web_listen_port | default(8080) }};
+    server_name {{ web_server_name }};
+    root {{ web_root | default('/var/www/html') }};
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+
+preview.yml
+---
+- name: Preview NGINX site configuration
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Print per-host rendered site
+      ansible.builtin.debug:
+        msg: "{{ lookup('ansible.builtin.template', 'templates/site.conf.j2') }}"
+
+Run from the directory containing inventory.ini and preview.yml:
+ansible-playbook -i inventory.ini preview.yml
+
+Inspect the rendered text under each host's task result. With these example values, web-a should have listen 8080, server_name www.example.test, and root /var/www/html. web-b should have listen 8080, server_name preview.example.test, and root /srv/preview. This preview prints rendered text; it does not write an NGINX configuration file.
+
+Verified course plan date: 2026-11-04

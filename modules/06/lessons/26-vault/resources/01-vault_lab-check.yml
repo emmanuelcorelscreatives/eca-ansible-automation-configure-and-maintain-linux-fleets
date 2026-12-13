@@ -1,0 +1,19 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 26: Vault
+# Resource: vault_lab/check.yml
+# Purpose: Local playbook that confirms an authorized run can load the encrypted test variable without displaying its value.
+
+- name: Check encrypted test input
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars_files:
+    - secret.yml
+  tasks:
+    - name: Confirm the test secret loads
+      ansible.builtin.assert:
+        that:
+          - demo_secret is defined
+          - demo_secret | length > 0
+
+
+# Verified course plan date: 2026-11-04

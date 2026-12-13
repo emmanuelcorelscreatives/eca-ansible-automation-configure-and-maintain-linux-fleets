@@ -1,0 +1,37 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 13: Challenge and review: Playbooks and idempotency
+Resource: web-fixed.yml — worked repair
+Purpose: Complete repaired version to compare with the learner's edit to web.yml.
+
+---
+- name: Configure the web hosts
+  hosts: web
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Manage nginx configuration
+      ansible.builtin.copy:
+        src: files/fleet.conf
+        dest: /etc/nginx/conf.d/fleet.conf
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart nginx
+
+    - name: Keep nginx started and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+
+Verified course plan date: 2026-11-04

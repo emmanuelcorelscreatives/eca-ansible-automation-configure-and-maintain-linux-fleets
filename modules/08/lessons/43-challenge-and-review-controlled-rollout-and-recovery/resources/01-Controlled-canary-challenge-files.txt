@@ -1,0 +1,205 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 43: Challenge and review: Controlled rollout and recovery
+Resource: Controlled canary challenge files
+Purpose: Complete exercise files for two disposable, systemd-based NGINX staging hosts named web1 and web2. Place the files under exercise/ in a repository whose inventory/staging/hosts.yml has a web group containing those hosts. Confirm that port 8088 is free on both hosts before preparation.
+
+Create the directory with: mkdir -p exercise
+
+FILE: exercise/ready-good.conf
+server {
+    listen 127.0.0.1:8088;
+    server_name localhost;
+    location = /ready {
+        return 200 "ready\n";
+    }
+}
+
+FILE: exercise/ready-bad.conf
+server {
+    listen 127.0.0.1:8088;
+    server_name localhost;
+    location = /ready {
+        return 503 "unready\n";
+    }
+}
+
+FILE: exercise/prepare.yml
+---
+- name: Establish the disposable known-good baseline
+  hosts: web
+  order: sorted
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Install NGINX
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Install the known-good readiness configuration
+      ansible.builtin.copy:
+        src: ready-good.conf
+        dest: /etc/nginx/conf.d/ansible-canary.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Check NGINX configuration syntax
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Start NGINX
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+    - name: Load the readiness configuration
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+    - name: Save a known-good copy on each host
+      ansible.builtin.copy:
+        src: /etc/nginx/conf.d/ansible-canary.conf
+        dest: /etc/nginx/conf.d/ansible-canary.conf.known-good
+        remote_src: true
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Confirm baseline readiness
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8088/ready
+        status_code: 200
+
+FILE: exercise/rollout.yml — INITIAL FAULTY VERSION; INSPECT BUT DO NOT RUN
+---
+- name: Faulty canary rollout for diagnosis
+  hosts: web
+  order: sorted
+  serial: 2
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Deploy proposed readiness configuration
+      ansible.builtin.copy:
+        src: ready-bad.conf
+        dest: /etc/nginx/conf.d/ansible-canary.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Check NGINX configuration syntax
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Reload NGINX
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+    - name: Check canary readiness
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8088/ready
+        status_code: 200
+      ignore_errors: true
+
+FILE: exercise/rollout.yml — REPLACE THE INITIAL VERSION WITH THIS CORRECTED VERSION BEFORE RUNNING
+---
+- name: Canary rollout with verified recovery and stop
+  hosts: web
+  order: sorted
+  serial: 1
+  any_errors_fatal: true
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Attempt deployment and check readiness
+      block:
+        - name: Deploy proposed readiness configuration
+          ansible.builtin.copy:
+            src: ready-bad.conf
+            dest: /etc/nginx/conf.d/ansible-canary.conf
+            owner: root
+            group: root
+            mode: '0644'
+
+        - name: Check NGINX configuration syntax
+          ansible.builtin.command: nginx -t
+          changed_when: false
+
+        - name: Reload NGINX with proposed configuration
+          ansible.builtin.service:
+            name: nginx
+            state: reloaded
+
+        - name: Check canary readiness
+          ansible.builtin.uri:
+            url: http://127.0.0.1:8088/ready
+            status_code: 200
+
+      rescue:
+        - name: Restore saved known-good configuration
+          ansible.builtin.copy:
+            src: /etc/nginx/conf.d/ansible-canary.conf.known-good
+            dest: /etc/nginx/conf.d/ansible-canary.conf
+            remote_src: true
+            owner: root
+            group: root
+            mode: '0644'
+
+        - name: Check restored NGINX configuration syntax
+          ansible.builtin.command: nginx -t
+          changed_when: false
+
+        - name: Reload restored NGINX configuration
+          ansible.builtin.service:
+            name: nginx
+            state: reloaded
+
+        - name: Check recovered readiness
+          ansible.builtin.uri:
+            url: http://127.0.0.1:8088/ready
+            status_code: 200
+
+        - name: Stop rollout after canary recovery
+          ansible.builtin.fail:
+            msg: Canary failed its readiness gate; recovery checked; later batches must not run.
+
+FILE: exercise/verify.yml
+---
+- name: Verify both hosts without changing them
+  hosts: web
+  order: sorted
+  gather_facts: false
+  tasks:
+    - name: Request local readiness
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8088/ready
+        status_code: 200
+
+    - name: Read service state
+      ansible.builtin.service_facts:
+
+    - name: Read live configuration checksum
+      ansible.builtin.stat:
+        path: /etc/nginx/conf.d/ansible-canary.conf
+        checksum_algorithm: sha256
+      register: live_configuration
+
+    - name: Read saved configuration checksum
+      ansible.builtin.stat:
+        path: /etc/nginx/conf.d/ansible-canary.conf.known-good
+        checksum_algorithm: sha256
+      register: saved_configuration
+
+    - name: Assert service and known-good configuration
+      ansible.builtin.assert:
+        that:
+          - "ansible_facts.services['nginx.service'].state == 'running'"
+          - live_configuration.stat.exists
+          - saved_configuration.stat.exists
+          - live_configuration.stat.checksum == saved_configuration.stat.checksum
+        fail_msg: Readiness, service state, or known-good file comparison requires investigation.
+        success_msg: This host is running NGINX with its saved known-good configuration.
+
+Verified course plan date: 2026-11-04

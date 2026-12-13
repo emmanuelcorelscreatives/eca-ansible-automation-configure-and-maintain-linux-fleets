@@ -1,0 +1,9 @@
+---
+- name: Validate inventory inputs before rendering config
+  ansible.builtin.assert:
+    that:
+      - (web_listen_port | string) is match('^[0-9]{1,5}$')
+      - web_listen_port | int >= 1024 and web_listen_port | int <= 65535
+      - web_client_max_body_size is match('^[1-9][0-9]{0,2}m$')
+      - (web_health_status | string) in ['200', '503']
+      - inventory_hostname is match('^[a-z][a-z0-9-]+$')

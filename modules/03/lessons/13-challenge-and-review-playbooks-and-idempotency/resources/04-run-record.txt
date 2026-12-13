@@ -1,0 +1,28 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 13: Challenge and review: Playbooks and idempotency
+Resource: run-record.txt
+Purpose: Blank record for the learner's observed defect, repair, and per-host unchanged-run evidence.
+
+Inventory file: ____________________
+Target group: ______________________
+Actual target hosts: _______________
+Playbook command: _________________
+
+Before repair — second run without input changes:
+Task reporting an unexpected change: __________________________
+Restart handler executed on which hosts: _______________________
+Host 1 recap — changed: ____ failed: ____ unreachable: ____
+Host 2 recap — changed: ____ failed: ____ unreachable: ____
+
+Cause of repeated work: _______________________________________
+Repair made: _________________________________________________
+
+After repair — settling run completed: _________________________
+After repair — second run without input changes:
+Host 1 name: __________ changed: ____ failed: ____ unreachable: ____
+Host 2 name: __________ changed: ____ failed: ____ unreachable: ____
+Restart handler appeared as an executed task: _________________
+Task-level result supporting the conclusion: __________________
+Any remaining unexpected change and the task causing it: ______
+
+
+Verified course plan date: 2026-11-04

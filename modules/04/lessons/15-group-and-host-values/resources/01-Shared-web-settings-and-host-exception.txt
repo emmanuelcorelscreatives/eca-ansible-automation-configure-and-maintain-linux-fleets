@@ -1,0 +1,22 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 15: Group and host values
+Resource: Shared web settings and host exception
+Purpose: Copyable variable-file example and non-changing inventory inspection commands.
+
+Use these files beside the existing inventory source. Preserve any connection settings already in inventory/staging/hosts.yml. Its web group must contain the inventory names web01 and web02.
+
+File: inventory/staging/group_vars/web.yml
+web_service_name: nginx
+web_listen_port: 8080
+
+File: inventory/staging/host_vars/web02.yml
+# Lab exception: web02 uses port 8081 for the separate-port test.
+web_listen_port: 8081
+
+Run from the repository root:
+ansible-inventory -i inventory/staging/hosts.yml --graph
+ansible-inventory -i inventory/staging/hosts.yml --host web01 --yaml
+ansible-inventory -i inventory/staging/hosts.yml --host web02 --yaml
+
+Check that both hosts belong to web. With no competing definitions, web01 should read web_service_name: nginx and web_listen_port: 8080; web02 should read web_service_name: nginx and web_listen_port: 8081. These commands inspect inventory and do not configure the managed hosts.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,13 @@
+---
+- name: Require explicit disposable staging and SSH targets before remote work
+  ansible.builtin.assert:
+    that:
+      - disposable_fleet_approved | default(false) | bool
+      - "'staging' in group_names and 'production' not in group_names"
+      - ansible_connection | default('') == 'ssh'
+      - ansible_host is defined
+      - ansible_host not in ['localhost', '::1', '0.0.0.0']
+      - not ansible_host.startswith('127.')
+      - not ansible_host.endswith('.invalid')
+    fail_msg: Use only the separately approved disposable staging inventory. Never override this guard on the command line.
+  tags: [always]

@@ -1,0 +1,18 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 2: Control and managed nodes
+Resource: Two-target connection worksheet
+Purpose: Record the three machine roles and the read-only connection observations before building an inventory.
+
+Control node hostname: __________
+Ansible version reported on control node: __________
+First approved SSH destination: __________
+First target hostname returned over SSH: __________
+First target remote account returned by id -un: __________
+First target python3 version or observed error: __________
+Second approved SSH destination: __________
+Second target hostname returned over SSH: __________
+Second target remote account returned by id -un: __________
+Second target python3 version or observed error: __________
+For each target, check: destination identifies intended machine; SSH connection succeeds from the control node; approved account can run a remote command; host identity is trusted; target Python meets the requirements of the Ansible release in use.
+Record any failed check and its actual error without putting passwords or private keys in this worksheet.
+
+Verified course plan date: 2026-11-04

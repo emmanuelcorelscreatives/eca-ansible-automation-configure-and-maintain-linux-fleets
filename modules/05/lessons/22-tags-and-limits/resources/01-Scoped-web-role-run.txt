@@ -1,0 +1,28 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 22: Tags and limits
+Resource: Scoped web-role run
+Purpose: A command sequence and selection check for an existing two-host web role.
+
+From the repository root, use the inventory and playbook names shown in the lesson. Before running the playbook, confirm that web1 and web2 are inventory aliases in the web group and that the role's existing tasks and handler work in a full run.
+
+For the example role, put these tags on its existing tasks without replacing their module arguments:
+Install nginx: tags: [packages, config, content]
+Write nginx configuration: tags: [config]
+Ensure nginx is running: tags: [service, config, content]
+Manage homepage: tags: [content]
+Keep the existing configuration task's notify: Restart nginx and its matching handler.
+
+Preview matching hosts:
+ansible-playbook -i inventory/hosts.ini site.yml --limit web1 --tags config --list-hosts
+Check that the host list contains web1, not web2.
+
+Preview selected tasks:
+ansible-playbook -i inventory/hosts.ini site.yml --limit web1 --tags config --list-tasks
+Check that installation, configuration, and service-running tasks are selected in their existing order, while the homepage task is not. The preview does not execute tasks and may not display a notified handler.
+
+Execute only after both previews match the intended scope:
+ansible-playbook -i inventory/hosts.ini site.yml --limit web1 --tags config
+Inspect the real task output and recap. A configuration change may notify the restart handler; an unchanged configuration does not notify it.
+
+For a different operation, identify its prerequisites before assigning or selecting a tag. A role-level tag under roles would apply to every task in this role and would not provide the task-level selection used here.
+
+Verified course plan date: 2026-11-04

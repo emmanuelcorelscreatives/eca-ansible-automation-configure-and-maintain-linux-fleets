@@ -1,0 +1,18 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 4: Connection variables
+Resource: inventory/ACCESS.txt
+Purpose: Companion record of access prerequisites and the privilege boundary; it contains no credentials. The inventory inspection commands display configured host values without executing on the hosts. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/user_guide/connection_details.html?utm_source=openai))
+
+web01: SSH login deploy; sudo to root when requested.
+web02: SSH login maint; sudo to root when requested.
+Prerequisites: provision the login accounts, their SSH public-key access, and required sudo authorization on the respective hosts.
+Ordinary operations: no escalation requested.
+Private key: keep on the control node; do not copy into this repository.
+Passwords: do not store in inventory or this record; prompt at run time if required.
+
+Replace the inventory's documentation addresses and example login names with the reachable addresses and provisioned accounts for your lab.
+Inspect configured values locally:
+ansible-inventory -i inventory/staging.yml --host web01 --yaml
+ansible-inventory -i inventory/staging.yml --host web02 --yaml
+
+
+Verified course plan date: 2026-11-04

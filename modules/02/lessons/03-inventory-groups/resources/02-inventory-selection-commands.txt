@@ -1,0 +1,12 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 3: Inventory groups
+Resource: inventory-selection-commands.txt
+Purpose: Read-only commands for inspecting group membership and previewing target selections from the directory containing inventory.ini.
+
+ansible-inventory -i inventory.ini --graph
+ansible -i inventory.ini webservers --list-hosts
+ansible -i inventory.ini staging --list-hosts
+ansible -i inventory.ini 'webservers:&staging' --list-hosts
+ansible -i inventory.ini 'webservers:&production' --list-hosts
+
+
+Verified course plan date: 2026-11-04

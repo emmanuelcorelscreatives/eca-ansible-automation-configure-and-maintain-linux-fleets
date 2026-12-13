@@ -1,0 +1,14 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 11: Idempotence
+Resource: idempotence-test-commands
+Purpose: Commands for performing the unchanged two-run idempotence test.
+
+cd ~/ansible-fleet
+
+# First run: establish the declared state.
+ansible-playbook -i inventory/hosts.yml playbooks/idempotence.yml
+
+# Second run: use the exact same inputs and verify changed=0.
+ansible-playbook -i inventory/hosts.yml playbooks/idempotence.yml
+
+
+Verified course plan date: 2026-11-04

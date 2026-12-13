@@ -1,0 +1,7 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 33: Check and diff modes
+Resource: Check-and-diff review
+Purpose: Keep a preview useful without treating it as deployment verification.
+
+For each preview, record the selected inventory, target host or limit, playbook, and command. For each relevant task, note whether it predicted changed or unchanged, whether it showed a diff, and whether it was skipped or failed. Inspect any displayed diff for the intended destination and proposed non-secret values before sharing output. If a task is skipped or its result depends on a task that could not run in check mode, mark that outcome for verification in a completed run. A predicted service action is not evidence of post-deployment service health.
+
+Verified course plan date: 2026-11-04

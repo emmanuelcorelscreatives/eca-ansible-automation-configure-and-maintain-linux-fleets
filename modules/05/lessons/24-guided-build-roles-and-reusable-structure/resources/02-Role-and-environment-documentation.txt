@@ -1,0 +1,44 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 24: Guided build: Roles and reusable structure
+Resource: Role and environment documentation
+Purpose: Ready-to-adapt documentation for the role’s settings, dependencies, tested control-node version, and staging invocation.
+
+roles/web_service/README.md
+# web_service
+
+Installs the selected web package, deploys a complete nginx configuration after validation, and enables and starts the service. The template task notifies the restart handler only when the deployed configuration changes.
+
+Example target: Debian-family hosts with nginx available. The example template replaces the complete /etc/nginx/nginx.conf file. Preserve your existing working template and validation command if they differ.
+
+Adjustable defaults, in defaults/main.yml:
+- web_package: nginx — package to install.
+- web_service: nginx — service to enable, start, and restart when notified.
+- web_config_path: /etc/nginx/nginx.conf — destination of the complete configuration.
+- web_listen_port: 8080 — port used by the example template.
+
+Inventory group or host values may override these defaults. The existing inventory supplies target addresses and connection identity. The calling play retains its existing privilege setting; it requires access sufficient to install the package and manage the configuration and service. Do not put connection credentials in this role.
+
+Call from a play beside the roles/ directory:
+---
+- name: Configure web
+  hosts: web
+  become: true
+  roles:
+    - web_service
+
+Role dependencies: none; see meta/main.yml. External collection dependencies for this example: none. The tasks use ansible.builtin from ansible-core.
+
+docs/environment.md
+# Staging execution record
+
+Control-node Ansible version: read the actual ansible-core version and associated details captured in evidence/control-version.txt by running ansible --version on the control node used for this comparison. Do not fill in a version from a different machine.
+
+Module namespace used by the example: ansible.builtin, supplied with ansible-core. External collections required: none. Additional role dependencies: none. If the working repository uses other collections, record their required and installed versions here before running it.
+
+Inventory: inventories/staging/hosts.yml; expected play group: web. Retain its existing connection and privilege requirements.
+
+Check targets: ansible-playbook -i inventories/staging/hosts.yml site.yml --list-hosts
+Run: ansible-playbook -i inventories/staging/hosts.yml site.yml
+
+Comparison records: evidence/before-role.txt, evidence/after-role.txt, evidence/config-before.txt, evidence/config-after.txt, and evidence/control-version.txt.
+
+Verified course plan date: 2026-11-04

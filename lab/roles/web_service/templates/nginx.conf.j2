@@ -1,0 +1,23 @@
+# Managed by Ansible: disposable Ubuntu lab only
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+error_log /var/log/nginx/error.log;
+
+events {
+    worker_connections 768;
+}
+
+http {
+    default_type text/plain;
+    access_log /var/log/nginx/access.log;
+    server {
+        listen 127.0.0.1:{{ web_listen_port }};
+        server_name localhost;
+        client_max_body_size {{ web_client_max_body_size }};
+
+        location = /healthz {
+            return {{ web_health_status }} "{{ inventory_hostname }}\n";
+        }
+    }
+}

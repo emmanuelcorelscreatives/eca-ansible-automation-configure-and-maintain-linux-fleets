@@ -1,0 +1,82 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 24: Guided build: Roles and reusable structure
+Resource: Worked web-role files
+Purpose: Complete file contents for the example refactor; retain the working implementation’s values and template when applying it to an existing repository.
+
+Example assumptions: the existing staging inventory contains a web group with two reachable Debian-family hosts. Its existing inventories/staging/group_vars/web.yml supplies the same four values shown below. Keep the actual inventory and connection settings from your working repository.
+
+site.yml
+---
+- name: Configure web
+  hosts: web
+  become: true
+  roles:
+    - web_service
+
+roles/web_service/tasks/main.yml
+---
+- name: Install web package
+  ansible.builtin.package:
+    name: "{{ web_package }}"
+    state: present
+
+- name: Deploy web configuration
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: "{{ web_config_path }}"
+    owner: root
+    group: root
+    mode: '0644'
+    validate: /usr/sbin/nginx -t -c %s
+  notify: Restart web service
+
+- name: Enable and start web service
+  ansible.builtin.service:
+    name: "{{ web_service }}"
+    enabled: true
+    state: started
+
+roles/web_service/handlers/main.yml
+---
+- name: Restart web service
+  ansible.builtin.service:
+    name: "{{ web_service }}"
+    state: restarted
+
+roles/web_service/defaults/main.yml
+---
+web_package: nginx
+web_service: nginx
+web_config_path: /etc/nginx/nginx.conf
+web_listen_port: 8080
+
+roles/web_service/meta/main.yml
+---
+dependencies: []
+
+Example content for the pre-existing templates/nginx.conf.j2; move its actual contents unchanged to roles/web_service/templates/nginx.conf.j2:
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+events {
+    worker_connections 768;
+}
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    server {
+        listen {{ web_listen_port }};
+        server_name _;
+        location / {
+            return 200 "web ready\n";
+        }
+    }
+}
+
+Example existing inventories/staging/group_vars/web.yml; do not replace inventory-specific values merely to match this example:
+---
+web_package: nginx
+web_service: nginx
+web_config_path: /etc/nginx/nginx.conf
+web_listen_port: 8080
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,22 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 38: Serial batches
+# Resource: rollout-serial.yml
+# Purpose: A harmless two-host play for observing Ansible batch size and order. The serial, ordering, batch-variable, and copy behavior follows the official Ansible documentation. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/playbooks_strategies.html?utm_source=openai))
+
+---
+- name: Roll out harmless batch marker
+  hosts: web
+  order: sorted
+  serial: 1
+  gather_facts: false
+  tasks:
+    - name: Show current batch
+      ansible.builtin.debug:
+        var: ansible_play_batch
+    - name: Write batch marker
+      ansible.builtin.copy:
+        content: "batch demo v1\n"
+        dest: /tmp/ansible-serial-batch.txt
+        mode: '0644'
+
+
+# Verified course plan date: 2026-11-04

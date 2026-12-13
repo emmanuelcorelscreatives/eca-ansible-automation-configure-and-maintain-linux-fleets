@@ -1,0 +1,29 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 18: Guided build: Variables and templates
+Resource: Two-host comparison worksheet
+Purpose: Compare selected inputs with installed outcomes without recording predictions as observed results.
+
+Fill this in from evidence/inputs/web1.json, evidence/inputs/web2.json, the two fetched configurations, and evidence/verification/playbook-run.txt.
+
+web1
+Resolved web_listen_port: __________
+Resolved web_server_name: __________
+Resolved web_document_root: __________
+Installed listen directive: __________
+Installed server_name directive: __________
+Installed root directive: __________
+Installed nginx syntax task result: __________
+HTTP and page-content check results: __________
+
+web2
+Resolved web_listen_port: __________
+Resolved web_server_name: __________
+Resolved web_document_root: __________
+Installed listen directive: __________
+Installed server_name directive: __________
+Installed root directive: __________
+Installed nginx syntax task result: __________
+HTTP and page-content check results: __________
+
+If either host failed, record its actual task and error instead of filling in an expected success. Keep the original run log alongside this completed worksheet.
+
+Verified course plan date: 2026-11-04

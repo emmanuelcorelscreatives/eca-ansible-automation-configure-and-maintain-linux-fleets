@@ -1,0 +1,51 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 5: Ad hoc checks
+Resource: ad-hoc-checks.txt
+Purpose: A compact command sequence and output-reading reference for safe inventory targeting, connectivity checks, and focused fact discovery.
+
+Run from the project directory:
+
+cd /home/emmanuelcorels/ansible-fleet
+
+1. Preview the intended target set without connecting:
+
+ansible 'webservers:&staging' -i inventory.yml --list-hosts
+
+Confirm that the output lists only the expected inventory aliases.
+
+2. Check basic Ansible connectivity:
+
+ansible 'webservers:&staging' -i inventory.yml -m ansible.builtin.ping
+
+For each intended host, look for:
+- SUCCESS
+- "changed": false
+- "ping": "pong"
+
+3. Gather focused distribution facts:
+
+ansible 'webservers:&staging' -i inventory.yml -m ansible.builtin.setup -a 'filter=ansible_distribution*'
+
+For each intended host, look for:
+- SUCCESS
+- "ansible_facts"
+- Distribution values appropriate to that host
+- "changed": false
+
+4. Gather the discovered Python version:
+
+ansible 'webservers:&staging' -i inventory.yml -m ansible.builtin.setup -a 'filter=ansible_python_version'
+
+5. Narrow a check to one existing inventory alias when needed:
+
+ansible web02 -i inventory.yml -m ansible.builtin.ping
+
+Output interpretation:
+- "hosts (0)" means the inventory path or target pattern selected no hosts. No managed-host connection was attempted.
+- "UNREACHABLE!" means the host was selected, but Ansible could not complete the remote connection.
+- "SUCCESS" with "ping": "pong" means Ansible logged in and ran the ping module through a usable Python interpreter.
+- "SUCCESS" with "ansible_facts" means the requested system discovery completed.
+- "changed": false confirms that the check did not configure the managed host.
+
+Keep the target pattern quoted so the shell passes the ampersand to Ansible. Keep the inventory path and target pattern consistent when comparing results.
+
+Verified course plan date: 2026-11-04

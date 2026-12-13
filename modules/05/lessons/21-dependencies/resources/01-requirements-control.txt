@@ -1,0 +1,8 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 21: Dependencies
+Resource: requirements-control.txt
+Purpose: Pins the example repository’s control-node Ansible installation.
+
+ansible-core==2.21.6
+
+
+Verified course plan date: 2026-11-04

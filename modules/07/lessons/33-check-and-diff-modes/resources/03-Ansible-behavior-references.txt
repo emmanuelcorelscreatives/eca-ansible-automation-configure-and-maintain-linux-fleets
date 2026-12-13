@@ -1,0 +1,11 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 33: Check and diff modes
+Resource: Ansible behavior references
+Purpose: Provide optional official documentation for the behaviors used in the exercise.
+
+Ansible describes check mode as a simulation and diff mode as a before-and-after comparison; it also documents `diff: false` for suppressing a task's diff. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/playbooks_checkmode.html?utm_source=openai))
+The ansible-playbook options distinguish `--check` from `--diff`, and document `--limit` for narrowing targets. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/cli/ansible-playbook.html?utm_source=openai))
+The template module documents full check-mode and diff-mode support. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/template_module.html?utm_source=openai))
+The command module documents partial check-mode support using `creates` or `removes`, and no diff-mode support. ([docs.ansible.com](https://docs.ansible.com/projects/ansible-core/2.14/collections/ansible/builtin/command_module.html?utm_source=openai))
+The service module delegates check-mode and diff-mode behavior to the underlying service manager module. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/service_module.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

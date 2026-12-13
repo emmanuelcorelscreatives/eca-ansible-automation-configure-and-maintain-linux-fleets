@@ -1,0 +1,77 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 31: Challenge and review: Secrets and safe access
+Resource: Exact-value exposure review
+Purpose: A local script that checks the working tree, Git patch history, and specified private logs without printing the test token.
+
+Save as tools/review_secret.py and run from the repository root:
+python3 tools/review_secret.py "$LOG_DIR/denied.log" "$LOG_DIR/authorized.log"
+
+Script:
+#!/usr/bin/env python3
+import getpass
+import pathlib
+import subprocess
+import sys
+
+
+def git_bytes(*args):
+    result = subprocess.run(
+        ["git", *args], capture_output=True, check=True
+    )
+    return result.stdout
+
+
+def main():
+    secret = getpass.getpass("Test token to check (hidden): ").encode()
+    if not secret:
+        print("No token entered; nothing checked.")
+        return 2
+
+    try:
+        names = git_bytes(
+            "ls-files", "--cached", "--others", "--exclude-standard", "-z"
+        ).split(b"\0")
+        history = git_bytes("log", "--all", "-p")
+    except subprocess.CalledProcessError:
+        print("Git inspection failed; review is incomplete.")
+        return 2
+
+    found = False
+    for raw_name in names:
+        if not raw_name:
+            continue
+        path = pathlib.Path(raw_name.decode(errors="surrogateescape"))
+        if not path.is_file() or path.is_symlink():
+            continue
+        try:
+            if secret in path.read_bytes():
+                print(f"FOUND in repository file: {path}")
+                found = True
+        except OSError:
+            print(f"Could not inspect repository file: {path}")
+            return 2
+
+    if secret in history:
+        print("FOUND in Git patch history")
+        found = True
+
+    for name in sys.argv[1:]:
+        path = pathlib.Path(name)
+        try:
+            if secret in path.read_bytes():
+                print(f"FOUND in private log: {path}")
+                found = True
+        except OSError:
+            print(f"Could not inspect private log: {path}")
+            return 2
+
+    if not found:
+        print("No exact token match in checked files, history, or logs")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+
+Run this on a trusted control node. Supply every relevant run log as an argument. The check finds the exact entered byte sequence, not partial or transformed disclosures; inspect secret-handling tasks and other logging destinations separately.
+
+Verified course plan date: 2026-11-04

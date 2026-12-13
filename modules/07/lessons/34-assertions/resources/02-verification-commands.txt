@@ -1,0 +1,9 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 34: Assertions
+Resource: verification commands
+Purpose: Run the normal check, test an incorrect expectation without changing a host, then restore the normal expectation. The example site path and document root follow Ubuntu’s single-site Nginx layout. ([ubuntu.com](https://ubuntu.com/server/docs/how-to/web-services/configure-nginx/))
+
+ansible-playbook -i inventory.yml verify.yml
+ansible-playbook -i inventory.yml verify.yml -e expected_root=/srv/not-this-site
+ansible-playbook -i inventory.yml verify.yml
+
+Verified course plan date: 2026-11-04

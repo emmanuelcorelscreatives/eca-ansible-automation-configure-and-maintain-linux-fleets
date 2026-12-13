@@ -1,0 +1,15 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 38: Serial batches
+Resource: Serial rollout run sheet
+Purpose: Commands and observation points for the two-host demonstration. The host-list option and serial execution are documented by Ansible. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/cli/ansible-playbook.html?utm_source=openai))
+
+Use your existing two-host staging inventory; replace the example inventory path or host aliases if your lab differs. Confirm that the web group contains only the two intended targets and that the intended canary sorts first.
+
+List targets without executing tasks:
+ansible-playbook -i inventory/staging/hosts.yml rollout-serial.yml --list-hosts
+
+Run the harmless marker play:
+ansible-playbook -i inventory/staging/hosts.yml rollout-serial.yml
+
+Read the actual output in sequence. Confirm that the first batch names the intended canary, its tasks finish before the later host's tasks begin, and the later batch names the remaining host. Before adapting the pattern to a service-changing play, confirm that the host outside the active batch can carry the required service load.
+
+Verified course plan date: 2026-11-04

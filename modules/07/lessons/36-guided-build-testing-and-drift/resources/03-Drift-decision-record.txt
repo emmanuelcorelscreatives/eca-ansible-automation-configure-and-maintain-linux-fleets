@@ -1,0 +1,32 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 36: Guided build: Testing and drift
+Resource: Drift decision record
+Purpose: Keep expected and observed results distinct, with pointers to the saved evidence.
+
+Save as evidence/stage6/decision.txt.
+
+Inventory: inventories/staging/hosts.yml
+Playbook: drift-lab.yml
+Target limit: web1
+Unaffected inventory host: web2
+Managed destination: /etc/nginx/conf.d/zz-drift-observation.conf
+Declared input: "# Managed comment for drift exercise\n"
+Deliberate out-of-band input: append "# temporary drift test" on web1 only.
+Expected plan: propose removing the extra comment from web1; no run on web2.
+Expected apply: restore the declared file contents on web1.
+Expected final preview: no proposed change to the observation file.
+
+Observed target list and file: 03-targets.txt; ____________________
+Observed clean baseline: 06-clean-baseline.txt; ____________________
+Observed injected change: 07-injected-drift.txt; ____________________
+Observed proposed removal: 08-plan.txt; ____________________
+Decision before apply, including any unexpected diff: ____________________
+Observed apply and recap: 09-reconcile.txt; ____________________
+Observed final preview: 10-final-preview.txt; ____________________
+Observed configuration test: 11-nginx-test.txt; ____________________
+Observed service state: 12-service-state.txt; ____________________
+Explanation of why Ansible changed or did not change web1: ____________________
+Evidence reviewed for sensitive content before sharing: ____________________
+
+Do not fill observed fields from expectations. Diff output can reveal file contents, so restrict this example to its non-secret comment-only file. ([docs.ansible.com](https://docs.ansible.com/projects/ansible-core/2.22/playbook_guide/playbooks_checkmode.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

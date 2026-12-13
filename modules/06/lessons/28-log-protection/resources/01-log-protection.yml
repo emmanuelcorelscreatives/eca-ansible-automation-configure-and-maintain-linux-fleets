@@ -1,0 +1,27 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 28: Log protection
+# Resource: log-protection.yml
+# Purpose: Complete localhost playbook for the demonstration; uses an existing encrypted test variable without including its value.
+
+---
+- name: Inspect output and protect the test secret
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - vault.yml
+  tasks:
+    - name: Write public comparison file
+      ansible.builtin.copy:
+        content: "public version 2\n"
+        dest: /tmp/ansible-log-protection-public.txt
+        mode: '0600'
+
+    - name: Write protected test file
+      ansible.builtin.copy:
+        content: "{{ test_secret }}\n"
+        dest: /tmp/ansible-log-protection-secret.txt
+        mode: '0600'
+      no_log: true
+      diff: false
+
+
+# Verified course plan date: 2026-11-04

@@ -1,0 +1,34 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 37: Challenge and review: Testing and drift
+Resource: drift-review-worksheet.txt
+Purpose: Keep the plan, observed results, and supporting file names together without confusing prediction with proof.
+
+DRIFT REVIEW
+Inventory selected:
+Host limit:
+Declared source file:
+Destination examined:
+Original claim or incomplete preview:
+Actual content that differs from the declared source:
+Check-and-diff evidence file:
+Proposed change, written BEFORE applying:
+Apply command and saved evidence file:
+Observed change in the apply output:
+Post-check command and saved evidence file:
+Observed post-check result:
+Direct file-comparison command and result:
+Any mismatch between plan and outcome, with explanation:
+Conclusion supported by the saved evidence:
+
+Legacy sample: only inside an approved disposable VM, never on the host.
+Sample commands from inside the generated drift-lab directory:
+set -o pipefail
+ansible-playbook -i inventory.yml site.yml --limit web01 --check | tee evidence/preview-incomplete.txt
+ansible-playbook -i inventory.yml site.yml --limit web01 --check --diff | tee evidence/preview-diff.txt
+ansible-playbook -i inventory.yml site.yml --limit web01 --diff | tee evidence/apply.txt
+ansible-playbook -i inventory.yml site.yml --limit web01 --check --diff | tee evidence/postcheck.txt
+cmp templates/site.conf.j2 sample/site.conf
+echo $?
+
+Independent variation: After resetting with the normal playbook run, use sed -i 's/listen 8080;/listen 8081;/' sample/site.conf. Do not edit the template. Make a fresh plan and capture fresh evidence for this variation. Inspect output before retaining or sharing diffs from a real fleet.
+
+Verified course plan date: 2026-11-04

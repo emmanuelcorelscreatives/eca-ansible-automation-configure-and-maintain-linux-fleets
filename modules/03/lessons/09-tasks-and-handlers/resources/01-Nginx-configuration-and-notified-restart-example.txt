@@ -1,0 +1,52 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 9: Tasks and handlers
+Resource: Nginx configuration and notified restart example
+Purpose: Provide the exact two files entered during the demonstration for a disposable web-host lab.
+
+Place these files beside the inventory.ini file from your earlier lab. The inventory needs a web group containing the intended hosts. This example targets Debian or Ubuntu hosts whose Nginx installation reads /etc/nginx/conf.d/*.conf. Use your established connection and privilege-escalation access.
+
+web.yml
+---
+- name: Manage Nginx configuration
+  hosts: web
+  become: true
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Ensure Nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+    - name: Deploy Nginx configuration
+      ansible.builtin.copy:
+        src: files/nginx-demo.conf
+        dest: /etc/nginx/conf.d/nginx-demo.conf
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart Nginx
+
+  handlers:
+    - name: Restart Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+files/nginx-demo.conf
+server {
+    listen 8081;
+    server_name _;
+    location / {
+        return 200 "Managed by Ansible";
+    }
+}
+
+Run from the directory containing web.yml:
+ansible-playbook -i inventory.ini web.yml
+
+Read the actual results per host. A changed Deploy Nginx configuration task notifies Restart Nginx on that host; an ok result from that task does not.
+
+Verified course plan date: 2026-11-04

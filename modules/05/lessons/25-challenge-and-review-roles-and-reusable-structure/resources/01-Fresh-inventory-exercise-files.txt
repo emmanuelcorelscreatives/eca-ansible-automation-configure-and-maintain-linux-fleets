@@ -1,0 +1,31 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 25: Challenge and review: Roles and reusable structure
+Resource: Fresh-inventory exercise files
+Purpose: Provide a second inventory to adapt to two real disposable hosts while leaving the existing role intact.
+
+Example contract for this exercise: the existing site.yml targets web and invokes web_service; web_vhost_name is required, and web_listen_port has a documented default of 80. Use your repository's actual names and documented inputs if they differ.
+
+Create inventories/branch/hosts.yml:
+---
+all:
+  children:
+    web:
+      hosts:
+        branch-web-01:
+          ansible_host: branch-web-01.example.net
+        branch-web-02:
+          ansible_host: branch-web-02.example.net
+
+Before execution, replace both example.net addresses with reachable addresses for disposable hosts. Use your established connection and privilege settings; do not put passwords in these files.
+
+Create inventories/branch/group_vars/web.yml as the starting challenge:
+---
+web_listen_port: 8081
+
+Diagnose the missing required input. The corrected file for this example is:
+---
+web_listen_port: 8081
+web_vhost_name: branch.example.net
+
+Replace branch.example.net with the site name intended for your hosts. Do not copy or edit files under roles/web_service to make this inventory work.
+
+Verified course plan date: 2026-11-04

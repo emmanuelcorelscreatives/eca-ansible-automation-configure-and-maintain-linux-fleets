@@ -1,0 +1,28 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 35: Drift comparison
+Resource: Drift comparison commands
+Purpose: Run the targeted baseline, introduce one manual edit, preview reconciliation, apply it, and check the resulting file.
+
+Prerequisites: an existing disposable Nginx host named web1 in the web group of inventory/lab/hosts.yml; the two resource files above saved relative to the repository root. Run control-node commands from that root.
+
+Control node:
+ansible-playbook -i inventory/lab/hosts.yml drift-compare.yml --limit web1 --list-hosts
+ansible-playbook -i inventory/lab/hosts.yml drift-compare.yml --limit web1
+ansible-playbook -i inventory/lab/hosts.yml drift-compare.yml --limit web1 --check --diff
+
+In an existing terminal session on web1:
+printf '%s\n' '# Manual lab edit' | sudo tee -a /etc/nginx/conf.d/zz-drift-lab.conf
+sudo cat /etc/nginx/conf.d/zz-drift-lab.conf
+sudo nginx -t
+
+Control node:
+cat files/drift-lab.conf
+ansible-playbook -i inventory/lab/hosts.yml drift-compare.yml --limit web1 --check --diff
+ansible-playbook -i inventory/lab/hosts.yml drift-compare.yml --limit web1 --diff
+ansible-playbook -i inventory/lab/hosts.yml drift-compare.yml --limit web1 --check --diff
+
+On web1:
+sudo cat /etc/nginx/conf.d/zz-drift-lab.conf
+sudo nginx -t
+
+
+Verified course plan date: 2026-11-04

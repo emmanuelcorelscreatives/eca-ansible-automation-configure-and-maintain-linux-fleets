@@ -1,0 +1,31 @@
+---
+- name: Validate declared inputs
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Require running Nginx
+  ansible.builtin.service_facts:
+
+- name: Test expected systemd unit state
+  ansible.builtin.assert:
+    that: ansible_facts.services.get('nginx.service', {}).get('state') == 'running'
+
+- name: Calculate live configuration checksum
+  ansible.builtin.stat:
+    path: /etc/nginx/nginx.conf
+    checksum_algorithm: sha256
+  register: fleet_config
+
+- name: Require byte equality to the rendered declared state
+  ansible.builtin.assert:
+    that:
+      - fleet_config.stat.isreg | default(false)
+      - fleet_config.stat.checksum == (lookup('ansible.builtin.template', 'nginx.conf.j2') | hash('sha256'))
+    fail_msg: Config missing or drifted. Inspect before applying a correction.
+
+- name: Check Nginx full configuration syntax
+  ansible.builtin.command:
+    argv: [/usr/sbin/nginx, -t]
+  changed_when: false
+
+- name: Verify independent HTTP health
+  ansible.builtin.import_tasks: health.yml

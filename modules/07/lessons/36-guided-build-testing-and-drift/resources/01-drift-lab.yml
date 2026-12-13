@@ -1,0 +1,20 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 36: Guided build: Testing and drift
+# Resource: drift-lab.yml
+# Purpose: A complete, comment-only declared file for the one-host drift exercise.
+
+---
+- name: Reconcile harmless web configuration drift
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Keep the observation file comment only
+      become: true
+      ansible.builtin.copy:
+        dest: /etc/nginx/conf.d/zz-drift-observation.conf
+        content: "# Managed comment for drift exercise\n"
+        owner: root
+        group: root
+        mode: "0644"
+
+
+# Verified course plan date: 2026-11-04

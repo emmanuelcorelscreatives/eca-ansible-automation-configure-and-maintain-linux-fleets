@@ -1,0 +1,53 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 23: Environment separation
+Resource: Environment-separation demonstration files
+Purpose: Complete, read-only local example for comparing the values two inventories supply to one role.
+
+Create these files under one project directory. The host entries are local demonstration aliases, not remote production targets.
+
+roles/web_service/defaults/main.yml
+---
+web_listen_port: 80
+web_server_name: localhost
+
+inventories/staging/hosts.yml
+---
+web:
+  hosts:
+    stage-web-1:
+      ansible_connection: local
+
+inventories/staging/group_vars/web.yml
+---
+web_listen_port: 8081
+web_server_name: stage.example.invalid
+
+inventories/production/hosts.yml
+---
+web:
+  hosts:
+    prod-web-1:
+      ansible_connection: local
+
+inventories/production/group_vars/web.yml
+---
+web_listen_port: 8080
+web_server_name: www.example.invalid
+
+roles/web_service/tasks/inspect_settings.yml
+---
+- name: Show selected web settings
+  ansible.builtin.debug:
+    msg: "host={{ inventory_hostname }} port={{ web_listen_port }} name={{ web_server_name }}"
+
+inspect-environment.yml
+---
+- name: Inspect web role settings
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Read settings inside the web role
+      ansible.builtin.include_role:
+        name: web_service
+        tasks_from: inspect_settings
+
+Verified course plan date: 2026-11-04

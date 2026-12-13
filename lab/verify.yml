@@ -1,0 +1,13 @@
+---
+- name: Verify declared configuration and health without reconciling drift
+  hosts: web
+  gather_facts: false
+  become: true
+  pre_tasks:
+    - name: Check disposable inventory authorization
+      ansible.builtin.import_tasks: guard.yml
+  tasks:
+    - name: See verification tasks with role defaults and paths
+      ansible.builtin.import_role:
+        name: web_service
+        tasks_from: verify.yml

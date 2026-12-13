@@ -1,0 +1,17 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 14: Precedence
+Resource: Effective-value tracing checklist
+Purpose: Provides a repeatable workflow for tracing an effective Ansible variable value to its winning source.
+
+[ ] Record the exact ansible-playbook command or automation-job inputs.
+[ ] Record the inventory source, playbook, host pattern, limit, tags, and extra variables.
+[ ] Observe the effective value in the host and task context where it is used.
+[ ] Inspect the processed inventory for the affected host with ansible-inventory.
+[ ] Search the repository for definitions of the variable name.
+[ ] Distinguish variable definitions from references to the variable.
+[ ] Include runtime values that do not appear in repository files.
+[ ] List only the candidate definitions active in the failing run.
+[ ] Identify the precedence relationship that selected the winner.
+[ ] Repeat the run after removing or changing one candidate.
+[ ] Record the effective value, winning source, and reason it won.
+
+Verified course plan date: 2026-11-04

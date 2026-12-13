@@ -1,0 +1,22 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 44: Clean run
+Resource: Fresh-host setup record
+Purpose: Capture the reproducible setup and the outcome actually observed, without storing credentials.
+
+Repository and commit:
+Documented control environment and observed Ansible version:
+Observed Ansible configuration-file location:
+Dependency file and installation outcome:
+Selected inventory and group:
+Selected playbook:
+Disposable host 1 / host 2:
+Approved host-identity source and verification outcome, without copying secret material:
+Connection account and required privilege access, without passwords:
+Inventory graph and per-play host selection checked:
+Non-changing connection check outcome for each host:
+Playbook completion and per-host failed/unreachable counts, as observed:
+Existing service-health or configuration-check outcome, if included:
+Setup obstacle, corrective step, and rerun outcome, if applicable:
+
+Keep this record outside the repository unless its documented process specifies a safe location. Ansible enables SSH host-key checking by default; a changed or unfamiliar host key needs identity verification rather than casually disabling that check. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/inventory_guide/connection_details.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

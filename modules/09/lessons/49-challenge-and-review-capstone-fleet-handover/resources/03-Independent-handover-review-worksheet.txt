@@ -1,0 +1,115 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 49: Challenge and review: Capstone fleet handover
+Resource: Independent handover review worksheet
+Purpose: Capture a second administrator's independent run, score the submission, and convert every ambiguity into a tested improvement.
+
+INDEPENDENT HANDOVER REVIEW
+
+Submission
+Repository commit: ______________________________
+Review date and time: ___________________________
+Reviewer: ______________________________________
+Inventory selected: _____________________________
+Approved input change: __________________________
+Tested Ansible version: _________________________
+Tested Python version: __________________________
+
+1. Clean setup
+Did the documented setup complete without verbal help? Yes / No
+If no, what was missing or ambiguous?
+________________________________________________
+What file should be corrected?
+________________________________________________
+Repeated acceptance check and result:
+________________________________________________
+
+2. Target selection
+Hosts expected for routine configuration:
+________________________________________________
+Hosts reported by the target preview:
+________________________________________________
+Hosts expected for recovery:
+________________________________________________
+Hosts reported by the recovery preview:
+________________________________________________
+Was either result dependent on an undocumented local setting? Yes / No
+Correction made:
+________________________________________________
+Repeated acceptance check and result:
+________________________________________________
+
+3. Routine configuration
+Command followed from the guide:
+________________________________________________
+Did configuration complete without failed or unreachable hosts? Yes / No
+Did verification pass? Yes / No
+Did the unchanged second run avoid unnecessary changes and restarts? Yes / No
+Finding and correction:
+________________________________________________
+
+4. Recovery
+Failure or recovery condition used in the disposable lab:
+________________________________________________
+Did the procedure isolate the intended canary? Yes / No
+Did recovery complete without spreading to another host? Yes / No
+Did the verification playbook confirm the known-good state? Yes / No
+Finding and correction:
+________________________________________________
+
+5. Access and secret safety
+Was host identity verified without disabling host-key checking? Yes / No
+Did the reviewer obtain vault access through the documented method? Yes / No
+Did any secret appear in output, diff, history, evidence, or repository files? Yes / No
+Unsafe-access or disclosure correction required:
+________________________________________________
+
+6. Evidence integrity
+Evidence directory: _____________________________
+Are target previews retained? Yes / No
+Are lint and syntax results retained? Yes / No
+Are recovery and verification results retained? Yes / No
+Is the clean second run retained? Yes / No
+Do the records identify the tested commit and versions? Yes / No
+Was any output edited or reconstructed? Yes / No
+Material-integrity correction required:
+________________________________________________
+
+7. Decision quality
+Can the reviewer explain why the inventory and limits are explicit? Yes / No
+Are stop conditions documented before changing execution? Yes / No
+Is the known-good recovery source identifiable? Yes / No
+Decision-record improvement:
+________________________________________________
+
+8. Score
+Subject competence: ____ / 20
+Integration: ____ / 20
+Validation and recovery: ____ / 20
+Decision quality: ____ / 20
+Repeatability: ____ / 20
+Total: ____ / 100
+
+9. Mandatory pass gates
+[ ] Score is at least 70 out of 100.
+[ ] Explicit environment and host targeting pass.
+[ ] Routine configuration and verification pass.
+[ ] The unchanged second run passes.
+[ ] Canary recovery and post-recovery verification pass.
+[ ] Secret handling passes.
+[ ] SSH trust handling passes.
+[ ] Evidence integrity passes.
+[ ] Every unsafe-access finding is corrected.
+[ ] Every material-integrity finding is corrected.
+
+Final decision: Pass / Revise and repeat
+
+Required improvements before acceptance:
+1. _____________________________________________
+2. _____________________________________________
+3. _____________________________________________
+
+Acceptance checks repeated after correction:
+________________________________________________
+Final reviewer result:
+________________________________________________
+
+Verified course plan date: 2026-11-04

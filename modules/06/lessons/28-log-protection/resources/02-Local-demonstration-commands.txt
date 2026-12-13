@@ -1,0 +1,12 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 28: Log protection
+Resource: Local demonstration commands
+Purpose: Prepare a public-only comparison and run the protected playbook without putting the Vault password or test secret in a command.
+
+Use the encrypted test variable you already created. The example expects a Vault-encrypted file named vault.yml containing a variable named test_secret; substitute your existing names if needed.
+
+printf 'public version 1\n' > /tmp/ansible-log-protection-public.txt
+ansible-playbook -i localhost, -c local log-protection.yml --ask-vault-pass --diff -v
+
+The first command changes only the disposable public comparison file. Enter the Vault password at Ansible’s prompt. Inspect the live task output: the public file can have a diff, while the protected task must not display the secret value or a file diff. Do not add a debug task that prints test_secret.
+
+Verified course plan date: 2026-11-04

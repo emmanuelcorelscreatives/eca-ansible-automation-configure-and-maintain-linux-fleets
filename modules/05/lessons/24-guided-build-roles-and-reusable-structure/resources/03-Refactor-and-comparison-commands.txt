@@ -1,0 +1,25 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 24: Guided build: Roles and reusable structure
+Resource: Refactor and comparison commands
+Purpose: Repeatable command sequence for capturing the baseline, moving the template, checking the role, and comparing the live result.
+
+Run from the repository root in Bash. Confirm the --list-hosts output before either live run. These commands intentionally do not supply expected output.
+
+mkdir -p evidence
+set -o pipefail
+ansible-playbook -i inventories/staging/hosts.yml site.yml --list-hosts
+ansible-playbook -i inventories/staging/hosts.yml site.yml | tee evidence/before-role.txt
+ansible -i inventories/staging/hosts.yml web -b -m ansible.builtin.command -a 'sha256sum /etc/nginx/nginx.conf' | tee evidence/config-before.txt
+mkdir -p roles/web_service/{tasks,handlers,defaults,templates,meta} docs
+mv templates/nginx.conf.j2 roles/web_service/templates/nginx.conf.j2
+
+Edit site.yml and the role files using the worked example, preserving the existing tasks, inventory values, template content, and play settings.
+
+ansible --version | tee evidence/control-version.txt
+ansible-playbook -i inventories/staging/hosts.yml site.yml --list-hosts
+ansible-playbook -i inventories/staging/hosts.yml site.yml --syntax-check
+ansible-playbook -i inventories/staging/hosts.yml site.yml | tee evidence/after-role.txt
+ansible -i inventories/staging/hosts.yml web -b -m ansible.builtin.command -a 'sha256sum /etc/nginx/nginx.conf' | tee evidence/config-after.txt
+
+Compare each host’s hashes in config-before.txt and config-after.txt. Compare the recorded host lists, the Deploy web configuration task, any Restart web service handler execution, and each host’s recap in the two playbook records. If the existing configuration destination differs, use that same destination in both hash commands.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,42 @@
+{
+  "change_id": "CR-045",
+  "verdict": "PASS_OFFLINE_ONLY",
+  "hosts": [
+    {
+      "environment": "staging",
+      "host": "stage-web-01",
+      "port": 8080,
+      "before_limit": "2m",
+      "after_limit": "4m",
+      "before_sha256": "c22ab1faf2d0bd16e11a27c61d627d510313df7ab766b68e4460f8ecddd6d41d",
+      "after_sha256": "9ac18b75f5e604aa36f26b50a49c692d5827375a33a2d7750a8ded83f4d8b8db"
+    },
+    {
+      "environment": "staging",
+      "host": "stage-web-02",
+      "port": 8081,
+      "before_limit": "2m",
+      "after_limit": "4m",
+      "before_sha256": "658cf7f3a6c2b5c9da31df1209386d9b82ecee2e49742bcc8b19119c1a28c9a4",
+      "after_sha256": "5241e8494c5fa305934b74878878fdcc079749bea12cc4f9d9859d34cfbdb4bc"
+    },
+    {
+      "environment": "production",
+      "host": "prod-example-01",
+      "port": 8080,
+      "before_limit": "2m",
+      "after_limit": "2m",
+      "before_sha256": "d2703670477244223feb59e5f9dc8b2ff26b2c27d66c2b0892237ca9fcfdc1e6",
+      "after_sha256": "d2703670477244223feb59e5f9dc8b2ff26b2c27d66c2b0892237ca9fcfdc1e6"
+    },
+    {
+      "environment": "production",
+      "host": "prod-example-02",
+      "port": 8080,
+      "before_limit": "2m",
+      "after_limit": "2m",
+      "before_sha256": "d80f6d8409848ed165624a0940929523af1f78d63a608ed3ecd30f74f590f515",
+      "after_sha256": "d80f6d8409848ed165624a0940929523af1f78d63a608ed3ecd30f74f590f515"
+    }
+  ]
+}

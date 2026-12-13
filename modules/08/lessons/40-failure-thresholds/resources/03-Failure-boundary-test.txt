@@ -1,0 +1,21 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 40: Failure thresholds
+Resource: Failure-boundary test
+Purpose: Record the selected hosts and whether the peer entered either test run.
+
+1. Check targets: ansible-playbook -i threshold-lab.ini threshold-lab.yml --list-hosts
+   Selected hosts: __________
+
+2. Run with max_fail_percentage: 50:
+   ansible-playbook -i threshold-lab.ini threshold-lab.yml
+   Did 'Entered batch: canary' appear? __________
+   Did 'Entered batch: peer' appear? __________
+
+3. Change only max_fail_percentage to 0. Run the same command.
+   Did 'Entered batch: canary' appear? __________
+   Did 'Entered batch: peer' appear? __________
+
+4. Explain the decision: With serial: 1, a single failure is 100% of its batch. Ansible evaluates max_fail_percentage for each serial batch, and the percentage must be exceeded to abort the play. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/playbooks_strategies.html?utm_source=openai)) A batch in which every host fails can also end the run, so the one-host test establishes the stop behavior without isolating the threshold as its sole cause. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/playbook_guide/guide_rolling_upgrade.html?utm_source=openai)) The deliberate failure comes from ansible.builtin.fail; the entry markers come from ansible.builtin.debug. ([docs.ansible.com](https://docs.ansible.com/projects/ansible-core/2.20/collections/ansible/builtin/fail_module.html?utm_source=openai)) A successfully rescued failure does not trigger max_fail_percentage. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/user_guide/playbooks_blocks.html?highlight=ansible_failed_result&utm_source=openai))
+
+My reason for selecting 0 for this rollout: __________
+
+Verified course plan date: 2026-11-04

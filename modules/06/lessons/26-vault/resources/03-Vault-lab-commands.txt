@@ -1,0 +1,20 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 26: Vault
+Resource: Vault lab commands
+Purpose: Copyable command sequence for creating the encrypted test input and checking authorized loading.
+
+From the repository root:
+mkdir -p vault_lab
+EDITOR=vi ansible-vault create --vault-id lab@prompt vault_lab/secret.yml
+
+In vi, enter this one test-only YAML line, then save and exit:
+demo_secret: "test-only-26"
+
+Inspect the vault header without printing the variable:
+head -n 1 vault_lab/secret.yml
+
+After saving vault_lab/check.yml with the supplied playbook content, run:
+ansible-playbook -i localhost, -c local vault_lab/check.yml --vault-id lab@prompt
+
+Supply the vault password only at the prompts. Keep it out of commands and repository files.
+
+Verified course plan date: 2026-11-04

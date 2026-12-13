@@ -1,0 +1,44 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 45: Change request
+Resource: Environment-specific change worksheet
+Purpose: Keep the requested scope, execution, and observed checks together without presuming a successful result.
+
+Change ID: CR-045
+Request: Increase the staging web hosts’ Nginx request-body limit from 2m to 4m.
+Authorized inventory: inventories/staging/hosts.yml
+Authorized group: web
+Expected hosts: stage-web-01, stage-web-02
+Variable to edit: web_client_max_body_size
+File to edit: inventories/staging/group_vars/web.yml
+Production decision: Leave production at 2m; do not execute against the production inventory.
+
+Before applying:
+1. ansible-inventory -i inventories/staging/hosts.yml --graph web
+2. ansible-playbook -i inventories/staging/hosts.yml site.yml --limit web --list-hosts
+3. ansible -i inventories/staging/hosts.yml web -m ansible.builtin.debug -a 'var=web_client_max_body_size'
+4. Edit the staging value to: web_client_max_body_size: 4m
+5. git diff -- inventories/staging/group_vars/web.yml
+6. git status --short
+7. Repeat the effective-value check in step 3.
+
+Apply:
+ansible-playbook -i inventories/staging/hosts.yml site.yml --limit web
+
+Verify on both staging hosts:
+ansible -i inventories/staging/hosts.yml web -b -m ansible.builtin.command -a 'grep -F "client_max_body_size 4m;" /etc/nginx/conf.d/site.conf'
+ansible -i inventories/staging/hosts.yml web -b -m ansible.builtin.command -a 'nginx -t'
+ansible -i inventories/staging/hosts.yml web -m ansible.builtin.uri -a 'url=http://127.0.0.1/ status_code=200'
+Repeat unchanged: ansible-playbook -i inventories/staging/hosts.yml site.yml --limit web
+
+Record after execution, using observed results only:
+Actual targeted hosts: ____________________
+Initial effective values: ____________________
+Post-edit effective values: ____________________
+Applied-run recap, by host: ____________________
+Installed configuration check, by host: ____________________
+Nginx test, by host: ____________________
+HTTP check, by host: ____________________
+Second-run recap and any unexpected changes: ____________________
+Final diff/status reviewed: ____________________
+Decision if any check failed: ____________________
+
+Verified course plan date: 2026-11-04

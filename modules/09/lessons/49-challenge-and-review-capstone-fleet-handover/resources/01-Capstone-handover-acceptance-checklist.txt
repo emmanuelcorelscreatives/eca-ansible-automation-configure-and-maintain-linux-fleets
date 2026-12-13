@@ -1,0 +1,70 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 49: Challenge and review: Capstone fleet handover
+Resource: Capstone handover acceptance checklist
+Purpose: Use this checklist to decide whether another administrator can configure, assess, and recover the fleet from the submitted handover.
+
+CAPSTONE HANDOVER ACCEPTANCE CHECKLIST
+
+Reviewer setup
+[ ] Start from a clean repository checkout.
+[ ] Work from the documented repository root.
+[ ] Record the repository commit identifier.
+[ ] Record the tested Ansible and Python versions.
+[ ] Install Python dependencies from the repository's pinned requirements.
+[ ] Install collections with: ansible-galaxy collection install -r collections/requirements.yml
+[ ] Obtain authorized vault access without copying a password into the repository, command line, transcript, or evidence pack.
+[ ] Verify managed-host identity; do not disable SSH host-key checking to bypass a warning.
+
+Repository checks
+[ ] Run: ansible-lint
+[ ] Run: git diff --check
+[ ] Confirm syntax using the explicitly selected inventory.
+[ ] Confirm the working tree contains no secret files, retry files, generated password files, or unexplained artifacts.
+[ ] Confirm the operations guide and repository paths agree.
+[ ] Confirm every external collection used by the repository appears in collections/requirements.yml.
+
+Staging recovery target gate
+[ ] Run: ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web_canary --list-hosts playbooks/recover.yml
+[ ] Confirm that the target list contains exactly web01.
+[ ] Stop if the target list is empty, contains web02, or differs from the documented canary.
+
+Recovery acceptance
+[ ] Run: ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web_canary playbooks/recover.yml
+[ ] Confirm the recovery run has no failed or unreachable host.
+[ ] Run: ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web_canary playbooks/verify.yml
+[ ] Confirm the package, service, configuration, and health assertions pass.
+[ ] Keep web02 outside the recovery scope until the canary passes verification.
+
+Routine configuration acceptance
+[ ] Run: ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web --list-hosts playbooks/site.yml
+[ ] Confirm that the routine target list contains web01 and web02.
+[ ] Run: ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web playbooks/site.yml
+[ ] Repeat the same command without changing input.
+[ ] Confirm the second run makes no unnecessary change and triggers no unnecessary restart.
+[ ] Run the verification playbook for the intended routine scope.
+
+Evidence acceptance
+[ ] Retain the actual inventory and target previews.
+[ ] Retain lint and syntax-check results.
+[ ] Retain recovery and verification output.
+[ ] Retain the clean second-run output.
+[ ] Record the tested commit and tool versions.
+[ ] Record the original handover gap and the files changed to correct it.
+[ ] Do not edit command output or add claims unsupported by the retained results.
+[ ] Confirm that evidence contains no secret value.
+
+Scoring
+[ ] Subject competence: ____ / 20
+[ ] Integration: ____ / 20
+[ ] Validation and recovery: ____ / 20
+[ ] Decision quality: ____ / 20
+[ ] Repeatability: ____ / 20
+[ ] Total: ____ / 100
+
+Pass decision
+[ ] Total score is at least 70 out of 100.
+[ ] Every course-specific acceptance gate above passes.
+[ ] Every unsafe-access finding has been corrected.
+[ ] Every material-integrity finding has been corrected.
+[ ] Another administrator can complete the procedure without undocumented verbal guidance.
+
+Verified course plan date: 2026-11-04

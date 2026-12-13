@@ -1,0 +1,27 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 11: Idempotence
+Resource: idempotence-review-checklist
+Purpose: Short procedure for diagnosing a nonzero changed count on an unchanged second run.
+
+IDEMPOTENCE TEST
+
+[ ] Run the playbook once and allow it to establish the declared state.
+[ ] Confirm that the first run completes successfully on every intended host.
+[ ] Do not edit the playbook, inventory, variables, or managed hosts.
+[ ] Run the exact same ansible-playbook command again.
+[ ] Check the PLAY RECAP for every intended host.
+[ ] Require changed=0 on the unchanged second run.
+[ ] Confirm that no restart or reload handler appears on the second run.
+
+IF THE SECOND RUN REPORTS A CHANGE
+
+[ ] Identify the host with a nonzero changed count.
+[ ] Scroll upward and locate the task that reported changed.
+[ ] Decide whether the task declares stable state or directly requests an action.
+[ ] Replace an unrestricted command with a purpose-built module when possible.
+[ ] Keep state: started in the normal service task.
+[ ] Keep state: restarted in a handler notified by the configuration task.
+[ ] Do not use changed_when: false to hide a real modification or restart.
+[ ] Repeat the two-run test after correcting the cause.
+
+
+Verified course plan date: 2026-11-04

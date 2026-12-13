@@ -1,0 +1,49 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 7: Challenge and review: Inventory and execution model
+Resource: stage1-misgrouped-host-example.txt
+Purpose: Supplies the broken and corrected inventory examples used in the primary challenge demonstration.
+
+BROKEN INVENTORY
+File: inventories/staging/hosts.yml
+
+all:
+  children:
+    staging:
+      children:
+        web:
+          hosts:
+            web01:
+              ansible_host: 10.20.0.11
+        database:
+          hosts:
+            web02:
+              ansible_host: 10.20.0.12
+      vars:
+        ansible_user: automation
+        ansible_become_method: sudo
+        ansible_become_user: root
+
+Demonstrated problem:
+The pattern web selects web01 but not web02 because web02 belongs to database.
+
+CORRECTED INVENTORY
+File: inventories/staging/hosts.yml
+
+all:
+  children:
+    staging:
+      children:
+        web:
+          hosts:
+            web01:
+              ansible_host: 10.20.0.11
+            web02:
+              ansible_host: 10.20.0.12
+      vars:
+        ansible_user: automation
+        ansible_become_method: sudo
+        ansible_become_user: root
+
+Correction reason:
+Both managed nodes perform the web role in this lab, so both aliases must be members of web. Their destination addresses and access identities were unchanged because the targeting evidence did not demonstrate a problem with those values.
+
+Verified course plan date: 2026-11-04

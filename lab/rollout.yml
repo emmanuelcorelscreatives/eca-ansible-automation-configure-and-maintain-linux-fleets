@@ -1,0 +1,17 @@
+---
+- name: Rehearse serial gate and rollback on a disposable known-good baseline
+  hosts: web
+  order: sorted
+  serial: 1
+  any_errors_fatal: true
+  gather_facts: false
+  become: true
+  pre_tasks:
+    - name: Check disposable inventory authorization
+      ansible.builtin.import_tasks: guard.yml
+  tasks:
+    - name: Run rehearsal only in apply mode
+      ansible.builtin.import_role:
+        name: web_service
+        tasks_from: rollout.yml
+      when: not ansible_check_mode

@@ -1,0 +1,37 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 12: Guided build: Playbooks and idempotency
+# Resource: web.yml
+# Purpose: Complete playbook to save at the root of the existing two-host repository.
+
+---
+- name: Install and configure lab web service
+  hosts: web
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Install lab server configuration
+      ansible.builtin.copy:
+        src: files/lab.conf
+        dest: /etc/nginx/conf.d/lab.conf
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart nginx
+
+    - name: Keep nginx enabled and running
+      ansible.builtin.service:
+        name: nginx
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+
+# Verified course plan date: 2026-11-04

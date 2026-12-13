@@ -1,0 +1,54 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 42: Guided build: Controlled rollout and recovery
+Resource: Serial rollout playbook
+Purpose: Apply one host at a time and require a successful endpoint check before advancing.
+
+File: rollout.yml
+
+---
+- name: Controlled two-host Nginx rollout
+  hosts: web_rollout
+  order: sorted
+  serial: 1
+  any_errors_fatal: true
+  gather_facts: false
+
+  tasks:
+    - name: Install Nginx on disposable Ubuntu host
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+      become: true
+
+    - name: Ensure Nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+      become: true
+
+    - name: Render controlled health configuration
+      ansible.builtin.template:
+        src: templates/controlled-rollout.conf.j2
+        dest: /etc/nginx/conf.d/controlled-rollout.conf
+        owner: root
+        group: root
+        mode: '0644'
+      become: true
+      notify: Reload Nginx
+
+    - name: Apply notified configuration before health check
+      ansible.builtin.meta: flush_handlers
+
+    - name: Require HTTP 200 before next batch
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/healthz
+        status_code: 200
+        timeout: 5
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      become: true
+
+Verified course plan date: 2026-11-04

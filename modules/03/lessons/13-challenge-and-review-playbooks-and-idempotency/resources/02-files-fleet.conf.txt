@@ -1,0 +1,13 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 13: Challenge and review: Playbooks and idempotency
+Resource: files/fleet.conf
+Purpose: The fixed playbook's local source file for the intended nginx configuration.
+
+server {
+    listen 8080;
+    location / {
+        return 200 "fleet ready";
+    }
+}
+
+
+Verified course plan date: 2026-11-04

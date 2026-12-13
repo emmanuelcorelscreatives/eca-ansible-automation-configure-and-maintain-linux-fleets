@@ -1,0 +1,7 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 47: Operations guide
+Resource: Technical reference record
+Purpose: Supporting documentation for the Ansible and Git behaviors used in the guide.
+
+Ansible documents `--list-hosts`, `--inventory`, `--limit`, `--syntax-check`, and `--check` for `ansible-playbook`. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/cli/ansible-playbook.html?utm_source=openai)) `ansible-inventory --graph` displays inventory groups and hosts. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/cli/ansible-inventory.html?utm_source=openai)) Vault protects encrypted data at rest, while task output needs separate protection. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/vault_guide/vault.html?utm_source=openai)) Check mode predicts changes, and diff mode can reveal sensitive contents. ([docs.ansible.com](https://docs.ansible.com/projects/ansible-core/2.22/playbook_guide/playbooks_checkmode.html?utm_source=openai)) `git worktree add` creates a separate working tree at a specified revision. ([git-scm.com](https://git-scm.com/docs/git-worktree.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

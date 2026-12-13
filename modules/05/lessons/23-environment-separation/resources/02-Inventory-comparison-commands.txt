@@ -1,0 +1,15 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 23: Environment separation
+Resource: Inventory comparison commands
+Purpose: Inspect each inventory separately, then read the settings received by the same role task.
+
+Run from the project directory, using one inventory path per command:
+
+ansible-inventory -i inventories/staging/hosts.yml --host stage-web-1
+ansible-playbook -i inventories/staging/hosts.yml inspect-environment.yml
+
+ansible-inventory -i inventories/production/hosts.yml --host prod-web-1
+ansible-playbook -i inventories/production/hosts.yml inspect-environment.yml
+
+Compare the returned host name and web settings. Staging is defined with port 8081 and stage.example.invalid; production is defined with port 8080 and www.example.invalid. The inspection task only displays variables. Do not pass both inventories in one command when checking environment separation.
+
+Verified course plan date: 2026-11-04

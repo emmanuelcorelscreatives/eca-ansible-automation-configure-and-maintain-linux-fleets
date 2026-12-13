@@ -1,0 +1,16 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 12: Guided build: Playbooks and idempotency
+Resource: Lab run commands
+Purpose: Target check, recorded playbook runs, and a non-changing local service request.
+
+Run from the repository root in Bash after confirming that the existing inventory.ini places the intended Ubuntu hosts in the web group:
+
+mkdir -p files evidence
+ansible-playbook -i inventory.ini web.yml --list-hosts
+set -o pipefail
+ANSIBLE_NOCOLOR=1 ansible-playbook -i inventory.ini web.yml | tee evidence/web-run-1.txt
+ansible -i inventory.ini web -m ansible.builtin.uri -a 'url=http://127.0.0.1:8080/ return_content=true'
+ANSIBLE_NOCOLOR=1 ansible-playbook -i inventory.ini web.yml | tee evidence/web-run-2.txt
+
+Save web.yml and files/lab.conf before the targeting check. Do not alter the playbook, configuration, or hosts between the two recorded runs.
+
+Verified course plan date: 2026-11-04

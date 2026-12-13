@@ -1,0 +1,13 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 42: Guided build: Controlled rollout and recovery
+Resource: Disposable two-host inventory
+Purpose: Provide an explicit two-host rollout target; replace both addresses with those of disposable Ubuntu hosts before running anything.
+
+File: inventory/staging/hosts.ini
+
+[web_rollout]
+web-canary ansible_host=REPLACE_WITH_CANARY_ADDRESS
+web-later ansible_host=REPLACE_WITH_LATER_ADDRESS
+
+Use your existing non-secret connection settings for these hosts. Both hosts need to be reachable by Ansible and allow privilege escalation for package and Nginx configuration tasks. Keep this group limited to these two disposable hosts.
+
+Verified course plan date: 2026-11-04

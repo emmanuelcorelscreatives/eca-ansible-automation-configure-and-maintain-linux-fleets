@@ -1,0 +1,58 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 7: Challenge and review: Inventory and execution model
+Resource: stage1-access-review-worksheet.txt
+Purpose: Provides a concise decision-record template for documenting the demonstrated failure, correction, identities, and any unresolved access requirement.
+
+STAGE 1 ACCESS REVIEW
+
+Inventory source:
+Requested pattern:
+Expected aliases:
+Actual aliases before correction:
+
+Observed symptom:
+
+Failure boundary:
+[ ] Target selection
+[ ] Connection access
+[ ] Privilege escalation
+
+Evidence that identifies the boundary:
+
+Demonstrated cause:
+
+Exact correction:
+
+Alias 1:
+  Inventory alias:
+  Destination address or name:
+  Connection identity:
+  Ordinary access result:
+  Become method:
+  Become identity:
+  Elevated access result:
+
+Alias 2:
+  Inventory alias:
+  Destination address or name:
+  Connection identity:
+  Ordinary access result:
+  Become method:
+  Become identity:
+  Elevated access result:
+
+Unresolved requirement, if any:
+
+Reason no broader change was needed:
+
+Retained evidence files:
+  artifacts/stage1/inventory-graph.txt
+  artifacts/stage1/web-targets.txt
+  artifacts/stage1/ping.txt
+  artifacts/stage1/login-identity.txt
+  artifacts/stage1/become-identity.txt
+
+Readiness decision:
+[ ] Ready for the first configuration playbook
+[ ] Not ready; the unresolved requirement above must be completed first
+
+Verified course plan date: 2026-11-04

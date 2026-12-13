@@ -1,0 +1,28 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 6: Guided build: Inventory and execution model
+Resource: Discovery comparison record
+Purpose: Record expected versus genuinely observed targeting and non-changing discovery.
+
+Inventory: inventory/staging.ini
+Target pattern: web:&staging
+Date, UTC: [enter value reported by control node]
+Ansible version: [enter first version line reported by control node]
+
+Expected
+- staging contains web; web contains web-staging-01 and web-staging-02.
+- Target list contains exactly those two inventory names.
+- Each host connects with the documented SSH login identity.
+- Ping and distribution discovery succeed on both hosts without configuration changes.
+- These commands do not request privilege escalation.
+
+Observed
+- Host names in target list: [copy from evidence/targets.txt]
+- web-staging-01: ping result [copy observed status]; distribution [copy observed fact]
+- web-staging-02: ping result [copy observed status]; distribution [copy observed fact]
+- Ping command exit status: [enter captured status]
+- Fact command exit status: [enter captured status]
+- Inventory destinations and login identities checked against intended hosts: [record your comparison]
+- Privilege escalation requested during discovery: no
+
+Conclusion: [mark the two-host discovery complete only when the actual observations match the expected state]
+
+Verified course plan date: 2026-11-04

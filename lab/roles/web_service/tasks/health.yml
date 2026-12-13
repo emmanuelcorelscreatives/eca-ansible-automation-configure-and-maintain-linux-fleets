@@ -1,0 +1,19 @@
+---
+- name: Request host-specific health endpoint
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ web_listen_port }}/healthz"
+    status_code: 200
+    return_content: true
+    use_proxy: false
+    timeout: 3
+  register: web_probe
+  until: web_probe.status | default(0) == 200
+  retries: 3
+  delay: 1
+  when: not ansible_check_mode
+
+- name: Require expected host marker
+  ansible.builtin.assert:
+    that:
+      - web_probe.content == (inventory_hostname ~ '\n')
+  when: not ansible_check_mode

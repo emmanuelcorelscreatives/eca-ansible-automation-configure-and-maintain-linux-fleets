@@ -1,0 +1,122 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 20: Role anatomy
+Resource: web_service_role_reference.txt
+Purpose: Provide the exact role layout, file contents, placement rules, and inspection commands used in the lesson.
+
+ROLE LAYOUT
+
+roles/web_service/
+├── defaults/
+│   └── main.yml
+├── files/
+│   └── index.html
+├── handlers/
+│   └── main.yml
+├── tasks/
+│   └── main.yml
+└── templates/
+    └── nginx.conf.j2
+
+SETUP COMMANDS
+
+mkdir -p roles/web_service/{tasks,defaults,handlers,templates,files}
+touch roles/web_service/tasks/main.yml roles/web_service/defaults/main.yml roles/web_service/handlers/main.yml
+mv templates/nginx.conf.j2 roles/web_service/templates/
+mv files/index.html roles/web_service/files/
+find roles/web_service -maxdepth 2 -type f | sort
+
+FILE: site.yml
+
+---
+- name: Configure web servers
+  hosts: web
+  become: true
+  roles:
+    - web_service
+
+FILE: roles/web_service/defaults/main.yml
+
+---
+web_package_name: nginx
+web_service_name: nginx
+web_config_path: /etc/nginx/nginx.conf
+web_document_root: /var/www/html
+web_listen_port: 8080
+
+FILE: roles/web_service/tasks/main.yml
+
+---
+- name: Install web package
+  ansible.builtin.package:
+    name: '{{ web_package_name }}'
+    state: present
+
+- name: Deploy web configuration
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: '{{ web_config_path }}'
+    mode: '0644'
+    validate: '/usr/sbin/nginx -t -c %s'
+  notify: Restart web service
+
+- name: Copy web index page
+  ansible.builtin.copy:
+    src: index.html
+    dest: '{{ web_document_root }}/index.html'
+    mode: '0644'
+
+- name: Ensure web service is running
+  ansible.builtin.service:
+    name: '{{ web_service_name }}'
+    state: started
+    enabled: true
+
+FILE: roles/web_service/handlers/main.yml
+
+---
+- name: Restart web service
+  ansible.builtin.service:
+    name: '{{ web_service_name }}'
+    state: restarted
+
+FILE: roles/web_service/templates/nginx.conf.j2
+
+events {}
+
+http {
+  server {
+    listen {{ web_listen_port }};
+    root {{ web_document_root }};
+
+    location / {
+      try_files $uri $uri/ =404;
+    }
+  }
+}
+
+FILE: roles/web_service/files/index.html
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Fleet web service</title>
+</head>
+<body>
+  <h1>Fleet web service</h1>
+</body>
+</html>
+
+PLACEMENT CHECKLIST
+
+[ ] Put the role's ordered task list in tasks/main.yml.
+[ ] Do not place hosts, roles, or a tasks wrapper in tasks/main.yml.
+[ ] Put configurable starting values in defaults/main.yml.
+[ ] Put notified actions in handlers/main.yml.
+[ ] Keep every notify name identical to its handler name.
+[ ] Put sources rendered with variables in templates/.
+[ ] Put sources transferred unchanged in files/.
+[ ] Use short role-relative source names such as nginx.conf.j2 and index.html.
+[ ] Keep host selection and the roles list in the calling playbook.
+[ ] Confirm that another administrator can identify each component by its directory.
+
+Verified course plan date: 2026-11-04

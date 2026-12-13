@@ -1,0 +1,30 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 42: Guided build: Controlled rollout and recovery
+Resource: Read-only host observation
+Purpose: Measure endpoint status and configuration-file content without treating the deliberate 503 as an observation-playbook failure.
+
+File: observe.yml
+
+---
+- name: Observe rollout hosts without changing them
+  hosts: web_rollout
+  gather_facts: false
+
+  tasks:
+    - name: Read health response
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/healthz
+        status_code: [200, 503]
+        timeout: 5
+      register: probe
+
+    - name: Read managed configuration checksum
+      ansible.builtin.stat:
+        path: /etc/nginx/conf.d/controlled-rollout.conf
+        checksum_algorithm: sha256
+      register: config
+
+    - name: Show measured status and checksum
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} health={{ probe.status }} config_sha256={{ config.stat.checksum }}"
+
+Verified course plan date: 2026-11-04

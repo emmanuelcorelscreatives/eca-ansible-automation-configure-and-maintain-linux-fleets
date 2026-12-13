@@ -1,0 +1,56 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 7: Challenge and review: Inventory and execution model
+Resource: stage1-challenge-checklist.txt
+Purpose: Defines the independent challenge and the evidence required before any configuration playbook is allowed to run.
+
+STAGE 1 ACCESS AND TARGETING CHALLENGE
+
+Starting condition
+[ ] The inventory contains exactly two intended managed-host aliases.
+[ ] One role assignment or documented access requirement is incorrect.
+[ ] No configuration playbook has been run against the broken inventory.
+
+Target diagnosis
+[ ] Record the exact inventory source passed with -i.
+[ ] Record the requested host or group pattern.
+[ ] Run --list-hosts before attempting a remote check.
+[ ] Compare the listed aliases with the two expected aliases.
+[ ] Run ansible-inventory --graph and locate each alias.
+[ ] Use ansible-inventory --host for any alias whose address or identity is unclear.
+
+Correction
+[ ] State the demonstrated cause before editing.
+[ ] Change only the incorrect inventory membership or access requirement.
+[ ] Rerun the graph and target preview after the correction.
+[ ] Confirm that both intended aliases appear in the requested target set.
+
+Ordinary access
+[ ] Run ansible.builtin.ping against the intended group.
+[ ] Confirm a successful result for both aliases, or isolate the failed alias.
+[ ] If needed, rerun the single-host check with -vvv.
+[ ] Verify the ordinary execution identity with the filtered setup fact.
+
+Privilege boundary
+[ ] Identify the configured become method.
+[ ] Identify the configured become user.
+[ ] Verify that escalation is activated explicitly rather than assumed.
+[ ] Run the filtered setup fact with -b.
+[ ] Confirm the elevated identity, or document the exact unresolved requirement.
+[ ] Do not place a connection or become password in the inventory, command, or evidence.
+
+Retained evidence
+[ ] artifacts/stage1/inventory-graph.txt
+[ ] artifacts/stage1/web-targets.txt
+[ ] artifacts/stage1/ping.txt
+[ ] artifacts/stage1/login-identity.txt
+[ ] artifacts/stage1/become-identity.txt
+[ ] artifacts/stage1/access-review.txt
+
+Completion gate
+[ ] Both intended aliases are visible in the requested target set.
+[ ] Each alias has an identifiable destination address or name.
+[ ] Each alias has an identifiable login identity.
+[ ] The privilege transition is verified or recorded as unresolved.
+[ ] The reason for the correction is retained.
+[ ] No configuration playbook runs until every item above is satisfied.
+
+Verified course plan date: 2026-11-04

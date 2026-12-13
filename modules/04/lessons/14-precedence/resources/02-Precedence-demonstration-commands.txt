@@ -1,0 +1,21 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 14: Precedence
+Resource: Precedence demonstration commands
+Purpose: Reproduces the value-conflict investigation from setup through verification.
+
+mkdir -p ~/ansible-fleet/precedence-lab
+cd ~/ansible-fleet/precedence-lab
+
+ansible-playbook -i inventory.yml trace.yml
+
+ansible-inventory -i inventory.yml --host web1 --yaml
+
+ grep -RInE --exclude-dir=.git '^[[:space:]]*web_port[[:space:]]*:' .
+
+ansible-playbook -i inventory.yml trace-inventory.yml
+
+ansible-playbook -i inventory.yml trace.yml -e 'web_port=7070'
+
+ansible-playbook -i inventory.yml trace.yml
+
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,20 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 43: Challenge and review: Controlled rollout and recovery
+Resource: Canary run and evidence commands
+Purpose: Run the corrected exercise in order and retain the actual rollout and final verification records.
+
+Run from the repository root in Bash. Use only the disposable staging inventory, and replace the inventory path if your repository names it differently.
+
+ansible-inventory -i inventory/staging/hosts.yml --graph
+ansible-playbook -i inventory/staging/hosts.yml exercise/prepare.yml
+ansible-playbook -i inventory/staging/hosts.yml exercise/verify.yml
+
+After replacing the faulty exercise/rollout.yml with the corrected version:
+
+ansible-playbook -i inventory/staging/hosts.yml exercise/rollout.yml --list-hosts
+set -o pipefail
+ansible-playbook -i inventory/staging/hosts.yml exercise/rollout.yml 2>&1 | tee exercise/rollout-run.txt
+ansible-playbook -i inventory/staging/hosts.yml exercise/verify.yml 2>&1 | tee exercise/final-verify.txt
+
+Review exercise/rollout-run.txt for the proposed-file task on web1, the readiness failure, recovery checks, the explicit stop, and the absence of deployment tasks on web2. Review exercise/final-verify.txt for named results from both hosts. Preserve actual output; do not substitute the expected outcome for observed evidence.
+
+Verified course plan date: 2026-11-04

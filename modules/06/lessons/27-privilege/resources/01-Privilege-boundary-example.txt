@@ -1,0 +1,55 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 27: Privilege
+Resource: Privilege-boundary example
+Purpose: A small role example to compare with an existing web-service role; use the lab’s established inventory and preserve existing configuration tasks.
+
+site.yml
+---
+- name: Manage web hosts
+  hosts: web
+  roles:
+    - web_service
+
+roles/web_service/tasks/main.yml
+---
+- name: Read ordinary remote identity
+  ansible.builtin.command: id -un
+  register: ordinary_account
+  changed_when: false
+  become: false
+
+- name: Display ordinary remote identity
+  ansible.builtin.debug:
+    var: ordinary_account.stdout
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+  become: true
+
+- name: Start and enable Nginx
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+  become: true
+
+- name: Read elevated remote identity
+  ansible.builtin.command: id -un
+  register: elevated_account
+  changed_when: false
+  become: true
+
+- name: Display elevated remote identity
+  ansible.builtin.debug:
+    var: elevated_account.stdout
+
+- name: Check local web response without elevation
+  ansible.builtin.uri:
+    url: http://127.0.0.1/
+    status_code: 200
+  become: false
+
+For an existing configuration task that writes beneath /etc, add become: true to that task. In roles/web_service/handlers/main.yml, put become: true on the existing system-service restart handler. Keep the existing template, notification, and handler name unchanged. After checking the two identities, remove the four temporary identity and display tasks. This apt example assumes the lab’s managed hosts use apt and have a web endpoint that returns HTTP 200.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,8 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 35: Drift comparison
+Resource: files/drift-lab.conf
+Purpose: Declared, comment-only content for the disposable-host exercise.
+
+# Managed lab note; no nginx directive
+
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,20 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 35: Drift comparison
+# Resource: drift-compare.yml
+# Purpose: Practice playbook that declares the content and metadata of the harmless lab configuration fragment.
+
+---
+- name: Reconcile a harmless nginx config comment
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Keep lab nginx config comment declared
+      become: true
+      ansible.builtin.copy:
+        src: files/drift-lab.conf
+        dest: /etc/nginx/conf.d/zz-drift-lab.conf
+        owner: root
+        group: root
+        mode: '0644'
+
+
+# Verified course plan date: 2026-11-04

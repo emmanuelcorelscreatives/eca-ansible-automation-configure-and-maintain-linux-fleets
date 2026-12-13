@@ -1,0 +1,46 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 17: Validation
+Resource: Validation lab files
+Purpose: A small, complete nginx configuration template and matching Ansible playbook for a disposable web1 host where nginx and inventory access are already set up.
+
+Save as web.yml:
+---
+- name: Validate the nginx configuration before installation
+  hosts: web
+  become: true
+  vars:
+    demo_listen_port: 8080
+  tasks:
+    - name: Install nginx configuration
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        owner: root
+        group: root
+        mode: '0644'
+        validate: /usr/sbin/nginx -t -c %s
+      notify: Restart nginx
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+Save as nginx.conf.j2:
+events {
+    worker_connections 1024;
+}
+http {
+    server {
+        listen {{ demo_listen_port }};
+        location / {
+            return 200 'ready';
+        }
+    }
+}
+
+For the rejection test only, insert this line immediately after `http {` in nginx.conf.j2, then save the file:
+    this_is_not_an_nginx_directive on;
+
+After the failed run and comparisons, remove that line and save the valid template again. The playbook assumes the existing inventory.ini defines a web group containing web1.
+
+Verified course plan date: 2026-11-04

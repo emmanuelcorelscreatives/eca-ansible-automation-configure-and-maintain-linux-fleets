@@ -1,0 +1,18 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 42: Guided build: Controlled rollout and recovery
+Resource: Controlled Nginx health fixture
+Purpose: Supply the same template for baseline, deliberate failure, and recovery.
+
+File: templates/controlled-rollout.conf.j2
+
+server {
+    listen 8080;
+    server_name _;
+
+    location = /healthz {
+        return {{ web_health_response_code | default(200) }};
+    }
+}
+
+This exercise expects an Ubuntu Nginx installation whose main configuration loads /etc/nginx/conf.d/*.conf. Use only disposable hosts with port 8080 available.
+
+Verified course plan date: 2026-11-04

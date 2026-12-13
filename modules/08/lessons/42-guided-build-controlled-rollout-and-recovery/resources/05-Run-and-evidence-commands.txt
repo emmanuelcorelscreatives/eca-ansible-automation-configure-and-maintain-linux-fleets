@@ -1,0 +1,27 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 42: Guided build: Controlled rollout and recovery
+Resource: Run and evidence commands
+Purpose: Provide the exact baseline, controlled failure, independent observations, and limited recovery sequence for a Bash control-node terminal.
+
+Run from the repository root after substituting real disposable-host addresses in inventory/staging/hosts.ini. Use a Bash session for pipefail.
+
+ansible-playbook -i inventory/staging/hosts.ini rollout.yml --list-hosts
+ansible-playbook -i inventory/staging/hosts.ini rollout.yml --syntax-check
+ansible-playbook -i inventory/staging/hosts.ini observe.yml --syntax-check
+mkdir -p evidence/rollout
+set -o pipefail
+ansible-playbook -i inventory/staging/hosts.ini rollout.yml -e web_health_response_code=200
+ansible-playbook -i inventory/staging/hosts.ini observe.yml | tee evidence/rollout/baseline.txt
+
+Proceed only if both baseline health values are 200. The following rollout is intentionally expected to fail its HTTP gate:
+
+ansible-playbook -i inventory/staging/hosts.ini rollout.yml -e web_health_response_code=503 | tee evidence/rollout/failed-run.txt
+ansible-playbook -i inventory/staging/hosts.ini observe.yml | tee evidence/rollout/after-failure.txt
+
+Proceed to recovery only after inspecting the failed task and comparing the later host with its baseline:
+
+ansible-playbook -i inventory/staging/hosts.ini rollout.yml --limit web-canary -e web_health_response_code=200 | tee evidence/rollout/recovery.txt
+ansible-playbook -i inventory/staging/hosts.ini observe.yml | tee evidence/rollout/after-recovery.txt
+
+Do not substitute example output for actual terminal output.
+
+Verified course plan date: 2026-11-04

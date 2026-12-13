@@ -1,0 +1,25 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 8: Modules
+Resource: Web-service module selection example
+Purpose: A compact reference for matching the example’s package, page, and service requirements to Ansible modules.
+
+Debian or Ubuntu nginx example
+
+Required state → module → important arguments
+nginx package installed → ansible.builtin.apt → name: nginx; state: present
+Known page on each host → ansible.builtin.copy → src: files/index.html; dest: /var/www/html/index.html; owner: root; group: root; mode: '0644'
+nginx running now and starting at boot → ansible.builtin.service → name: nginx; state: started; enabled: true
+
+Control-node source file: files/index.html
+<!doctype html>
+<html>
+<body><h1>Managed by Ansible</h1></body>
+</html>
+
+Inspect arguments on your control node:
+ansible-doc ansible.builtin.apt
+ansible-doc ansible.builtin.copy
+ansible-doc ansible.builtin.service
+
+For other Linux distributions, check the managed host’s package manager and the actual package name. ansible.builtin.package can select a package manager, but it does not translate package names.
+
+Verified course plan date: 2026-11-04

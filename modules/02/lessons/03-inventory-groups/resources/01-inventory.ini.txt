@@ -1,0 +1,16 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 3: Inventory groups
+Resource: inventory.ini
+Purpose: Two-host example inventory showing separate role and environment memberships.
+
+[webservers]
+web-stg-01.example.test
+web-prd-01.example.test
+
+[staging]
+web-stg-01.example.test
+
+[production]
+web-prd-01.example.test
+
+
+Verified course plan date: 2026-11-04

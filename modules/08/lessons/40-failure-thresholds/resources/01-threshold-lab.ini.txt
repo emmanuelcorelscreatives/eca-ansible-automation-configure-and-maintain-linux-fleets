@@ -1,0 +1,10 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 40: Failure thresholds
+Resource: threshold-lab.ini
+Purpose: Two logical hosts for a local, non-changing batch test.
+
+[web]
+canary ansible_connection=local
+peer ansible_connection=local
+
+
+Verified course plan date: 2026-11-04

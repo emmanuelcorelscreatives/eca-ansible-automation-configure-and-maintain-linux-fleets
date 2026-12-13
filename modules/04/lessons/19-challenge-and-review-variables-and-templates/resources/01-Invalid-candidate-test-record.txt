@@ -1,0 +1,40 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 19: Challenge and review: Variables and templates
+Resource: Invalid-candidate test record
+Purpose: Retain the input, negative test, live-state checks, correction, and operational limitation without inventing results.
+
+Use the working inventory, playbook, template, ports, and host names from your repository; the commands below match the web-a/web-b example in the lesson.
+
+Inventory: ____________________
+Target host and reason for selecting it: ____________________
+Template destination: ____________________
+Valid host-specific value: ____________________
+Deliberately invalid value: ____________________
+Template line affected: ____________________
+Validator attached to the template task: ____________________
+
+Before changing the input, record the actual HTTP result and live-file checksum:
+ansible -i inventory/staging/hosts.yml web-a -m ansible.builtin.uri -a 'url=http://127.0.0.1:8081/ status_code=200'
+ansible -i inventory/staging/hosts.yml web-a -b -m ansible.builtin.stat -a 'path=/etc/nginx/nginx.conf checksum_algorithm=sha256'
+ansible -i inventory/staging/hosts.yml web-b -m ansible.builtin.uri -a 'url=http://127.0.0.1:8082/ status_code=200'
+Baseline observations: ____________________
+
+Save the bad value in the selected host's variable file. Run without --check:
+ansible-playbook -i inventory/staging/hosts.yml web.yml --limit web-a
+Paste or attach the actual template-task failure and recap: ____________________
+Did the validation command reject the candidate? ____________________
+Did the template task complete a change or notify a handler? ____________________
+
+Before correcting the input, repeat:
+ansible -i inventory/staging/hosts.yml web-a -b -m ansible.builtin.stat -a 'path=/etc/nginx/nginx.conf checksum_algorithm=sha256'
+ansible -i inventory/staging/hosts.yml web-a -m ansible.builtin.uri -a 'url=http://127.0.0.1:8081/ status_code=200'
+Post-rejection checksum and HTTP result: ____________________
+Comparison with baseline: ____________________
+
+Restore the valid host-specific value. Then run:
+ansible-playbook -i inventory/staging/hosts.yml web.yml --limit web-a
+ansible -i inventory/staging/hosts.yml web-a -m ansible.builtin.uri -a 'url=http://127.0.0.1:8081/ status_code=200'
+ansible -i inventory/staging/hosts.yml web-b -m ansible.builtin.uri -a 'url=http://127.0.0.1:8082/ status_code=200'
+Corrected input and actual run results: ____________________
+Remaining limitation—for example, behavior that a configuration syntax test does not check: ____________________
+
+Verified course plan date: 2026-11-04

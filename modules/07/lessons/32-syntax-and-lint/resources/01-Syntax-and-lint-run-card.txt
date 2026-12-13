@@ -1,0 +1,24 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 32: Syntax and lint
+Resource: Syntax and lint run card
+Purpose: Repeat the demonstrated local checks from the repository root.
+
+Use the project environment that contains Ansible, ansible-lint, and the repository's required dependencies. Replace these example paths with your repository's corresponding paths.
+
+Check availability:
+ansible-playbook --version
+ansible-lint --version
+
+If ansible-lint is absent, install it in the project Python environment:
+pip3 install ansible-lint
+
+Check the entry playbook with the intended inventory:
+ansible-playbook -i inventories/staging/hosts.yml playbooks/web.yml --syntax-check
+echo $?
+
+Lint the entry playbook and web role with the same inventory selection:
+ANSIBLE_INVENTORY=inventories/staging/hosts.yml ansible-lint playbooks/web.yml roles/web
+echo $?
+
+Run echo $? immediately after the command whose status you want to inspect. Zero indicates that invocation succeeded. For a finding, read the rule identifier, path, and location; correct the project file and rerun both checks. Include other playbooks and roles you intend to check.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,129 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 18: Guided build: Variables and templates
+Resource: Two-host Nginx build files
+Purpose: Copy the complete example files into the existing lab repository, retaining the lab's working host addresses and access settings.
+
+Assumptions: disposable Ubuntu managed hosts; inventory aliases web1 and web2; working connection and escalation settings already established. Keep the existing working entries in inventories/staging/hosts.ini and ensure both aliases are under [web]. Do not use documentation addresses as live hosts.
+
+FILE: inventories/staging/group_vars/web.yml
+---
+web_listen_port: 8080
+web_document_root: /var/www/html
+
+FILE: inventories/staging/host_vars/web1.yml
+---
+web_server_name: web1.example.test
+
+FILE: inventories/staging/host_vars/web2.yml
+---
+web_server_name: web2.example.test
+web_listen_port: 8081
+
+FILE: templates/nginx.conf.j2
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+error_log /var/log/nginx/error.log;
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log /var/log/nginx/access.log;
+    sendfile on;
+
+    server {
+        listen {{ web_listen_port }};
+        server_name {{ web_server_name }};
+        root {{ web_document_root }};
+        index index.html;
+
+        location / {
+            try_files $uri $uri/ =404;
+        }
+    }
+}
+
+FILE: web.yml
+---
+- name: Configure both web hosts
+  hosts: web
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Create the document root
+      ansible.builtin.file:
+        path: "{{ web_document_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Write the test page
+      ansible.builtin.copy:
+        dest: "{{ web_document_root }}/index.html"
+        content: "Fleet demo host {{ inventory_hostname }}\n"
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Install validated nginx configuration
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        owner: root
+        group: root
+        mode: '0644'
+        validate: nginx -t -c %s
+      notify: Restart nginx
+
+    - name: Ensure nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Apply notified configuration before verification
+      ansible.builtin.meta: flush_handlers
+
+    - name: Test installed nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+
+    - name: Request this host's configured port
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ web_listen_port }}/"
+        return_content: true
+        status_code: 200
+      register: web_response
+
+    - name: Verify this host serves its own page
+      ansible.builtin.assert:
+        that:
+          - web_response.content == ('Fleet demo host ' ~ inventory_hostname ~ '\n')
+
+    - name: Collect the installed configuration
+      ansible.builtin.fetch:
+        src: /etc/nginx/nginx.conf
+        dest: evidence/rendered/
+
+    - name: Report the verified host and port
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} served HTTP {{ web_response.status }} on port {{ web_listen_port }}"
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+
+Verified course plan date: 2026-11-04

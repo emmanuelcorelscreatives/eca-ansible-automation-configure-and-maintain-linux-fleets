@@ -1,0 +1,57 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 48: Guided build: Capstone fleet handover
+Resource: Capstone handover review checklist
+Purpose: A fill-in review sheet for assembling and checking the learner’s own repository and records.
+
+Repository revision: __________
+Review date: __________
+Inventory used for the demonstrated run: __________
+Disposable hosts tested: __________
+
+START HERE
+[ ] README.md identifies the repository’s purpose, tested scope, setup path, primary workflow, evidence index, operations guide, and owner.
+[ ] Every path and command in README.md refers to a file or procedure in this revision.
+[ ] Requirements and tested tool versions are recorded. Required credentials are described, not included.
+
+WORKING CONFIGURATION
+[ ] The selected inventory names the intended hosts and groups.
+[ ] The play’s host pattern and the documented host-selection command agree with the inventory.
+[ ] Inventory-specific values, role files, templates, handlers, health checks, and recovery inputs referenced by the guide are present.
+[ ] A setting can be traced from its documented value to the working configuration; a service-changing task can be traced to its handler.
+
+EVIDENCE INDEX — replace these example names with the names of your retained records
+[ ] 01-inventory: hosts, access, and target selection.
+[ ] 02-service: application and unchanged repeat run.
+[ ] 03-template: rendered configuration and validation.
+[ ] 04-role: reusable structure and dependency test.
+[ ] 05-access: secret and access checks, without disclosed values.
+[ ] 06-drift: proposed reconciliation and observed result.
+[ ] 07-rollout: canary stop and verified recovery.
+[ ] 08-capstone: fresh-host setup and environment-specific change.
+[ ] New handover rehearsal records are numbered without overwriting earlier evidence.
+[ ] Each entry states the inventory, command or procedure, repository revision, actual observation, and limit. Missing records are marked missing; no result is reconstructed from memory.
+[ ] Captured output has been reviewed for secrets and sensitive host details before sharing.
+
+REHEARSAL
+[ ] Dependency installation follows the recorded requirements.
+[ ] Inventory graph and play host selection show the intended hosts.
+[ ] A harmless selection mismatch is recorded as a targeting failure, corrected in the guide, and checked again without changing managed hosts.
+[ ] Syntax and recorded lint checks were reviewed before application.
+[ ] The documented rollout was performed only with approved access against the intended hosts; actual health results were reviewed.
+[ ] An unchanged repeat run was reviewed for changes, failures, handlers, and health. Any unexplained change remains an open issue.
+
+DECISIONS AND OPERATIONS
+[ ] docs/DECISIONS.md explains consequential choices and corrections, including their alternatives or consequences.
+[ ] docs/OPERATIONS.md covers inventory selection, credential access, target confirmation, rollout, failed-health response, known-good source, restoration, and post-recovery checks.
+[ ] Repository owner: __________
+[ ] Vault-access owner or request route: __________
+[ ] Rollout approver and operator: __________
+[ ] Failed-run reporting route: __________
+[ ] Known-good version source: __________
+
+RELEASE BOUNDARY
+[ ] New and modified files have been reviewed; unintended local files are excluded.
+[ ] Shared files contain no credentials, private keys, or disclosed secret values.
+[ ] Tested hosts, access path, dependency versions, untested environments, manual approvals, and remaining limits are stated plainly.
+[ ] Owner and proposed improvement for each open limit: __________
+
+Verified course plan date: 2026-11-04

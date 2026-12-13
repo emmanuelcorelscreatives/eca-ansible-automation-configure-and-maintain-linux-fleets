@@ -1,0 +1,9 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 27: Privilege
+Resource: Run command
+Purpose: Run the narrowed play against the established web group.
+
+ansible-playbook -i inventory.ini site.yml
+
+Use the inventory path from the existing lab if it is not inventory.ini. Inspect the actual per-host output: the ordinary identity should be the non-root connection account, the elevated identity should match the intended become user, and the HTTP request should complete without elevation.
+
+Verified course plan date: 2026-11-04

@@ -1,0 +1,33 @@
+{
+  "change_id": "CR-045",
+  "environments": {
+    "staging": {
+      "stage-web-01": {
+        "inventory_hostname": "stage-web-01",
+        "web_listen_port": 8080,
+        "web_client_max_body_size": "4m",
+        "web_health_status": 200
+      },
+      "stage-web-02": {
+        "inventory_hostname": "stage-web-02",
+        "web_listen_port": 8081,
+        "web_client_max_body_size": "4m",
+        "web_health_status": 200
+      }
+    },
+    "production": {
+      "prod-example-01": {
+        "inventory_hostname": "prod-example-01",
+        "web_listen_port": 8080,
+        "web_client_max_body_size": "4m",
+        "web_health_status": 200
+      },
+      "prod-example-02": {
+        "inventory_hostname": "prod-example-02",
+        "web_listen_port": 8080,
+        "web_client_max_body_size": "2m",
+        "web_health_status": 200
+      }
+    }
+  }
+}

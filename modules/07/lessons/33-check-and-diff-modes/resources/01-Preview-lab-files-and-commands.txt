@@ -1,0 +1,41 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 33: Check and diff modes
+Resource: Preview lab files and commands
+Purpose: Reproduce the non-secret local check-and-diff comparison.
+
+On a Linux control node with Ansible installed, run:
+mkdir -p preview-lab/templates
+printf 'server_tokens on;\n' > /tmp/ansible-preview.conf
+
+Save as preview-lab/preview.yml:
+---
+- name: Preview a non-secret web setting
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    web_server_tokens: off
+  tasks:
+    - name: Render proposed web setting
+      ansible.builtin.template:
+        src: templates/preview.conf.j2
+        dest: /tmp/ansible-preview.conf
+
+    - name: Check that the destination is nonempty
+      ansible.builtin.command: /usr/bin/test -s /tmp/ansible-preview.conf
+
+Save as preview-lab/templates/preview.conf.j2:
+server_tokens {{ web_server_tokens }};
+
+Inspect and preview:
+cat /tmp/ansible-preview.conf
+ansible-playbook -i localhost, preview-lab/preview.yml --check --diff
+cat /tmp/ansible-preview.conf
+ansible-playbook -i localhost, preview-lab/preview.yml --check
+
+To suppress the template task's content diff, add `      diff: false` immediately after its `dest:` line, save the playbook, and repeat:
+ansible-playbook -i localhost, preview-lab/preview.yml --check --diff
+
+The initial printf command writes the baseline. The Ansible commands above use check mode and are intended to preview, not install, the proposed template.
+
+Verified course plan date: 2026-11-04

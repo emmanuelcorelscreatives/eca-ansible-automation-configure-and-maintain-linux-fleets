@@ -1,0 +1,69 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 41: Recovery
+Resource: Single-host Nginx recovery playbook and run sheet
+Purpose: Provide the exact example playbook and a repeatable sequence for restoring and checking one disposable host.
+
+Example layout: run these commands from the repository root, with inventory.ini, recover.yml, and templates/nginx.conf.j2 present. The inventory contains a web group with an affected disposable host named web1. The recorded tag web-known-good points to a revision that passed the checks for this host and its configured endpoint, http://127.0.0.1:8080/health. The Nginx installation is managed by systemd, and /etc/nginx/nginx.conf is the destination already used for this lab. Use the inventory's established connection and privilege settings; do not put credentials in this file.
+
+Save this as recover.yml:
+
+---
+- name: Restore web configuration on the selected host
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Restore the recorded configuration
+      become: true
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: /etc/nginx/nginx.conf
+        owner: root
+        group: root
+        mode: '0644'
+        validate: /usr/sbin/nginx -t -c %s
+      notify: Restart nginx
+
+    - name: Run a notified restart before checking health
+      ansible.builtin.meta: flush_handlers
+
+    - name: Ensure nginx is running
+      become: true
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+
+    - name: Test the installed nginx configuration
+      become: true
+      ansible.builtin.command: /usr/sbin/nginx -t
+      changed_when: false
+
+    - name: Confirm nginx is active
+      ansible.builtin.command: /usr/bin/systemctl is-active nginx
+      changed_when: false
+
+    - name: Check the configured health endpoint from the host
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/health
+        status_code: 200
+
+  handlers:
+    - name: Restart nginx
+      become: true
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: restarted
+
+Run sequence:
+1. Check the recorded successful revision and host-specific health record. Confirm that web1 is the affected host and no other change is in progress there.
+2. Run git status --short. Stop and preserve any existing edits before restoring the template; the sequence below assumes a clean working tree.
+3. Run git show -s --format='%h %cs %s' web-known-good.
+4. Run git cat-file -e web-known-good:templates/nginx.conf.j2.
+5. Run git show web-known-good:templates/nginx.conf.j2. Compare the recorded template and its variable inputs with the affected version. If another input changed, restore the matching recorded input too; do not assume the template alone is sufficient.
+6. Run git restore --source=web-known-good -- templates/nginx.conf.j2.
+7. Run git diff -- templates/nginx.conf.j2. Review the proposed local restoration.
+8. Run ansible-playbook -i inventory.ini recover.yml --limit web1. If validation, restart, service state, configuration test, or HTTP health fails, keep the host out of further rollout and investigate that result.
+9. After a successful first run, run ansible-playbook -i inventory.ini recover.yml --limit web1 again. Examine any repeated template change and confirm the service and HTTP checks still pass.
+10. Record the actual tagged revision, host, reviewed difference, both run results, and any follow-up fix. Review and record the restored repository input through the normal change process so a later run does not reintroduce the unwanted version.
+
+Technical references, not for narration or display: Git documents restoring a path from a named revision. ([git-scm.com](https://git-scm.com/docs/git-restore?utm_source=openai)) Ansible documents candidate validation and the template module's check and diff support. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/template_module.html?utm_source=openai)) Nginx documents its configuration-test and alternate-configuration switches. ([nginx.org](https://nginx.org/en/docs/switches.html?utm_source=openai)) Ansible documents when notified handlers run. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/playbook_guide/playbooks_handlers.html?utm_source=openai)) Ansible documents systemd service management and HTTP requests. ([docs.ansible.com](https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/systemd_service_module.html?utm_source=openai))
+
+Verified course plan date: 2026-11-04

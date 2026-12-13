@@ -1,0 +1,36 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 11: Idempotence
+# Resource: idempotence.yml
+# Purpose: Complete focused playbook for testing stable file and service state across two consecutive runs.
+
+---
+- name: Test nginx idempotence
+  hosts: web
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Manage nginx idempotence setting
+      ansible.builtin.copy:
+        dest: /etc/nginx/conf.d/ansible-idempotence.conf
+        content: |
+          # Managed by Ansible
+          server_tokens off;
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Restart nginx
+
+    - name: Ensure nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+
+# Verified course plan date: 2026-11-04

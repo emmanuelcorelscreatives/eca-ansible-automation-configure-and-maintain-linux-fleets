@@ -1,0 +1,50 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 49: Challenge and review: Capstone fleet handover
+Resource: Handover correction command sequence
+Purpose: Provide the exact command sequence used to reproduce the inventory-selection gap, verify the correction, recover the canary, and confirm routine configuration.
+
+# Run from the repository root.
+
+# Confirm the checkout state.
+git status --short
+git rev-parse HEAD
+ansible --version
+
+# Reproduce the incomplete guide safely without changing a host.
+ansible-playbook --limit web_canary --list-hosts playbooks/recover.yml
+
+# Inspect the intended staging inventory.
+ansible-inventory -i inventories/staging/hosts.yml --vault-id staging@prompt --graph
+
+# Install declared collections and run repository checks.
+ansible-galaxy collection install -r collections/requirements.yml
+ansible-lint
+ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --syntax-check playbooks/recover.yml
+git diff --check
+
+# Preview the corrected recovery target. Proceed only if the result is exactly web01.
+ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web_canary --list-hosts playbooks/recover.yml
+
+# Recover and verify the staging canary.
+ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web_canary playbooks/recover.yml
+ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web_canary playbooks/verify.yml
+
+# Preview the routine staging scope. Proceed only if the result is web01 and web02.
+ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web --list-hosts playbooks/site.yml
+
+# Configure the staging web group and repeat without changing input.
+ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web playbooks/site.yml
+ansible-playbook -i inventories/staging/hosts.yml --vault-id staging@prompt --limit web playbooks/site.yml
+
+# Inspect the final repository state.
+git diff --check
+git status --short
+
+# Stop conditions:
+# - The target preview differs from the documented scope.
+# - SSH host identity cannot be verified.
+# - Vault access fails.
+# - A secret appears in output or diff.
+# - Any host is failed or unreachable.
+# - Recovery verification fails.
+
+Verified course plan date: 2026-11-04

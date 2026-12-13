@@ -1,0 +1,21 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 25: Challenge and review: Roles and reusable structure
+Resource: Reuse run and review
+Purpose: Give the exact inventory-inspection, execution, and repository-review commands for the exercise.
+
+Run from the repository root after replacing example addresses and meeting the role's documented host prerequisites:
+ansible-inventory -i inventories/branch/hosts.yml --graph web
+ansible-inventory -i inventories/branch/hosts.yml --playbook-dir . --host branch-web-01
+ansible-inventory -i inventories/branch/hosts.yml --playbook-dir . --host branch-web-02
+ansible-playbook -i inventories/branch/hosts.yml site.yml
+
+After correcting the missing input, repeat both --host commands, then rerun:
+ansible-playbook -i inventories/branch/hosts.yml site.yml
+
+Review repository changes:
+git status --short -- roles/web_service
+git diff -- roles/web_service
+git status --short
+
+Completion check: both intended hosts appear in the web group; each resolves the intended role inputs; the existing playbook completes on both reachable hosts; no role-internal file was copied or edited; and the inventory choice, required inputs, prerequisites, and run command are documented.
+
+Verified course plan date: 2026-11-04

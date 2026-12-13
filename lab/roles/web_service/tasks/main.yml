@@ -1,0 +1,49 @@
+---
+- name: Validate supported inputs
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Prevent failure injection through the baseline play
+  ansible.builtin.assert:
+    that: web_health_status | string == '200'
+
+- name: Install Nginx on the disposable Ubuntu target
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+    cache_valid_time: 3600
+    policy_rc_d: 101
+
+- name: Inspect whether configuration exists after package task
+  ansible.builtin.stat:
+    path: /etc/nginx/nginx.conf
+  register: web_config_present
+
+- name: Deploy the complete validated configuration
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: '0644'
+    validate: /usr/sbin/nginx -t -c %s
+    diff: true
+  notify: Reload fleet Nginx
+  when: not ansible_check_mode or web_config_present.stat.exists
+
+- name: Explain why fresh-target check mode is incomplete
+  ansible.builtin.debug:
+    msg: Package installation was only predicted; template and service preview skipped.
+  when: ansible_check_mode and not web_config_present.stat.exists
+
+- name: Keep Nginx enabled and running
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+  when: not ansible_check_mode or web_config_present.stat.exists
+
+- name: Apply the reload before verifying readiness
+  ansible.builtin.meta: flush_handlers
+
+- name: Verify the new service outcome
+  ansible.builtin.import_tasks: health.yml

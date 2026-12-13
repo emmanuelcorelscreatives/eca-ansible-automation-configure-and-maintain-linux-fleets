@@ -1,0 +1,3 @@
+---
+web_listen_port: 8080
+web_client_max_body_size: 2m

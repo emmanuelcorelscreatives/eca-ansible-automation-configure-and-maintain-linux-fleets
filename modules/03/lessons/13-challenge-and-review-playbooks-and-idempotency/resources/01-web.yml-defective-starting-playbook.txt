@@ -1,0 +1,40 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 13: Challenge and review: Playbooks and idempotency
+Resource: web.yml — defective starting playbook
+Purpose: A runnable two-host web-service playbook with a repeated-write defect for the diagnosis exercise.
+
+---
+- name: Configure the web hosts
+  hosts: web
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+
+    - name: Write nginx configuration with shell
+      ansible.builtin.shell: |
+        cat > /etc/nginx/conf.d/fleet.conf <<'EOF'
+        server {
+            listen 8080;
+            location / {
+                return 200 "fleet ready";
+            }
+        }
+        EOF
+      notify: Restart nginx
+
+    - name: Keep nginx started and enabled
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+
+
+Verified course plan date: 2026-11-04

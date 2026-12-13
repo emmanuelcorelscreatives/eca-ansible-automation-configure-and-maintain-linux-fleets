@@ -1,0 +1,15 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 11: Idempotence
+Resource: repeated-restart-defect
+Purpose: Temporary defect snippet used to recognize a service action that reports change and restarts on every run.
+
+# Add this after the normal service task only for the lesson demonstration.
+- name: Restart nginx every run
+  ansible.builtin.service:
+    name: nginx
+    state: restarted
+
+# Remove this task after observing the repeated change.
+# Keep state: restarted inside the notified handler instead.
+
+
+Verified course plan date: 2026-11-04

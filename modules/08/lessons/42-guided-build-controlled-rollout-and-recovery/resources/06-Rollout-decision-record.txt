@@ -1,0 +1,28 @@
+Ansible Automation: Configure and Maintain Linux Fleets — Lesson 42: Guided build: Controlled rollout and recovery
+Resource: Rollout decision record
+Purpose: Preserve the failure input, observed stop, later-host comparison, recovery action, and final checks.
+
+File: evidence/rollout/decision.txt
+
+Inventory file: inventory/staging/hosts.ini
+Targets returned by --list-hosts: [enter actual host names]
+Baseline: web-canary health [enter], checksum [enter]
+Baseline: web-later health [enter], checksum [enter]
+Failure input: web_health_response_code=503
+Failed-run command exit status: [enter observed status]
+Task that stopped the run: [enter actual task name]
+Canary health after failure: [enter observed status]
+Canary checksum after failure: [enter observed checksum]
+Later-host health after failure: [enter observed status]
+Later-host checksum after failure: [enter observed checksum]
+Later-host checksum matches baseline: [yes/no, from actual comparison]
+Recovery command: ansible-playbook -i inventory/staging/hosts.ini rollout.yml --limit web-canary -e web_health_response_code=200
+Recovery command exit status: [enter observed status]
+Final web-canary health and checksum: [enter actual values]
+Final web-later health and checksum: [enter actual values]
+Final canary checksum matches baseline: [yes/no]
+Final later-host checksum matches baseline: [yes/no]
+Decision and any unresolved discrepancy: [write from observed evidence]
+Evidence files: baseline.txt, failed-run.txt, after-failure.txt, recovery.txt, after-recovery.txt
+
+Verified course plan date: 2026-11-04

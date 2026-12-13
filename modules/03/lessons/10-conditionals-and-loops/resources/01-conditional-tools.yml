@@ -1,0 +1,24 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 10: Conditionals and loops
+# Resource: conditional-tools.yml
+# Purpose: A complete example playbook for the two-host web and staging inventory.
+
+---
+- name: Prepare staging web work directories
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Create staging web work directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0750'
+      loop:
+        - /var/lib/web-ops/checks
+        - /var/lib/web-ops/snapshots
+      when: "'staging' in group_names"
+      become: true
+
+
+# Verified course plan date: 2026-11-04

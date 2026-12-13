@@ -1,0 +1,25 @@
+# Ansible Automation: Configure and Maintain Linux Fleets — Lesson 40: Failure thresholds
+# Resource: threshold-lab.yml
+# Purpose: Complete test playbook; begin with a threshold of 50, then change only that value to 0 and rerun.
+
+---
+- name: Test the two-host failure boundary
+  hosts: web
+  order: sorted
+  serial: 1
+  gather_facts: false
+  max_fail_percentage: 50
+  tasks:
+    - name: Mark entry into a batch
+      ansible.builtin.debug:
+        msg: 'Entered batch: {{ inventory_hostname }}'
+    - name: Simulate a canary failure
+      ansible.builtin.fail:
+        msg: 'Intentional canary failure; no target state changed.'
+      when: inventory_hostname == 'canary'
+    - name: Mark completion of a batch
+      ansible.builtin.debug:
+        msg: 'Completed batch: {{ inventory_hostname }}'
+
+
+# Verified course plan date: 2026-11-04
